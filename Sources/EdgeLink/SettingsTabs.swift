@@ -645,6 +645,21 @@ struct AboutTab: View {
                 }
             }
 
+            SettingsSection(title: "후원") {
+                SettingsGroup {
+                    HStack(spacing: Space.m) {
+                        RowText(title: "커피 한 잔 후원하기", hint: "EdgeLink가 도움이 됐다면 응원해 주세요")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        // 누를 때만 브라우저로 연다. 앱이 이 주소에 따로 접속하지는 않는다.
+                        Button("후원하기") { NSWorkspace.shared.open(SupportLinks.buyMeACoffee) }
+                            .buttonStyle(DimmablePillStyle(kind: .plain, height: 32))
+                            .accessibilityHint("브라우저에서 Buy Me a Coffee 페이지를 열어요")
+                    }
+                    .padding(.vertical, Space.m)
+                    .frame(minHeight: 60)
+                }
+            }
+
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text("MIT 라이선스로 배포해요. 글꼴 SUIT는 SIL Open Font License를 따라요.")
                 Text("iPhone, iPad, Mac, macOS, AssistiveTouch는 Apple Inc.의 상표예요. EdgeLink는 Apple과 관련이 없는 독립 프로젝트예요.")
@@ -656,4 +671,9 @@ struct AboutTab: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+}
+
+/// 후원 링크 (README·.github/FUNDING.yml과 같은 주소)
+enum SupportLinks {
+    static let buyMeACoffee = URL(string: "https://buymeacoffee.com/ai.creator.zom")!
 }

@@ -264,6 +264,14 @@ docs/                  설계, 진행 기록, 화면 캡처, 도식 원본
 
 설계는 [docs/DESIGN.md](docs/DESIGN.md), 진행 기록은 [docs/DEVLOG.md](docs/DEVLOG.md)에 있어요. 버그 제보와 아이디어는 [Issues](https://github.com/JUNG-WOOSEUNG/EdgeLink/issues)에 남겨 주세요.
 
+## 후원
+
+EdgeLink는 혼자 만들어 무료로 공개한 앱이에요. 쓰시면서 도움이 됐다면 커피 한 잔으로 응원해 주세요. 후원과 관계없이 모든 기능을 그대로 쓸 수 있어요.
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/ai.creator.zom)
+
+앱에서는 설정 › 정보 › 후원하기를 누르면 같은 페이지가 열려요.
+
 ## 라이선스
 
 MIT 라이선스 · 자세한 내용은 [LICENSE](LICENSE)를 보세요.

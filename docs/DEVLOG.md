@@ -2,6 +2,11 @@
 
 날짜별로 결정한 것, 해본 것과 결과, 문제와 해결을 남겨요. 최신이 위에 있어요. 설계 기준은 [DESIGN.md](DESIGN.md)예요.
 
+## 2026-12-23 (후원 버튼, v0.4.6)
+
+- 설정 › 정보에 "후원" 섹션과 "후원하기" 버튼. 누를 때만 브라우저로 Buy Me a Coffee 페이지(https://buymeacoffee.com/ai.creator.zom)를 연다. 앱이 따로 접속하는 일은 없다. 주소는 `SupportLinks` 한 곳에.
+- README 라이선스 앞에 후원 섹션(이모지 없이, shields 배지), `.github/FUNDING.yml`로 저장소 상단 Sponsor 버튼.
+
 ## 2026-11-27 (확인 창에 앱 표시)
 
 - 사용자: 업데이트 창이 떴는데 EdgeLink 창인지 알기 어렵다. 확인 창은 제목 줄을 숨겨서(`titleVisibility = .hidden`) 어느 앱 창인지 드러나는 곳이 없었다.
