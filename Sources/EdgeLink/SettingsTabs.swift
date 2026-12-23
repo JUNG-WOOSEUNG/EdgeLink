@@ -647,16 +647,22 @@ struct AboutTab: View {
 
             SettingsSection(title: "후원") {
                 SettingsGroup {
-                    HStack(spacing: Space.m) {
-                        RowText(title: "커피 한 잔 후원하기", hint: "EdgeLink가 도움이 됐다면 응원해 주세요")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        // 누를 때만 브라우저로 연다. 앱이 이 주소에 따로 접속하지는 않는다.
-                        Button("후원하기") { NSWorkspace.shared.open(SupportLinks.buyMeACoffee) }
-                            .buttonStyle(DimmablePillStyle(kind: .plain, height: 32))
-                            .accessibilityHint("브라우저에서 Buy Me a Coffee 페이지를 열어요")
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(SupportLinks.all.enumerated()), id: \.offset) { i, link in
+                            if i > 0 { RowDivider() }
+                            HStack(spacing: Space.m) {
+                                RowText(title: link.title, hint: link.hint)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                // 누를 때만 브라우저로 연다. 앱이 이 주소에 따로 접속하지는 않는다.
+                                Button("후원하기") { NSWorkspace.shared.open(link.url) }
+                                    .buttonStyle(DimmablePillStyle(kind: .plain, height: 32))
+                                    .accessibilityLabel("\(link.title) 후원하기")
+                                    .accessibilityHint("브라우저에서 후원 페이지를 열어요")
+                            }
+                            .padding(.vertical, Space.m)
+                            .frame(minHeight: 60)
+                        }
                     }
-                    .padding(.vertical, Space.m)
-                    .frame(minHeight: 60)
                 }
             }
 
@@ -674,6 +680,18 @@ struct AboutTab: View {
 }
 
 /// 후원 링크 (README·.github/FUNDING.yml과 같은 주소)
+/// 계좌번호가 드러나는 송금 QR·링크는 넣지 않는다 (공개 저장소).
 enum SupportLinks {
-    static let buyMeACoffee = URL(string: "https://buymeacoffee.com/ai.creator.zom")!
+    struct Link {
+        let title: String
+        let hint: String
+        let url: URL
+    }
+
+    static let all: [Link] = [
+        Link(title: "카카오페이로 후원", hint: "카카오톡이 있으면 바로 보낼 수 있어요",
+             url: URL(string: "https://qr.kakaopay.com/Ej8eYI4W9")!),
+        Link(title: "Buy Me a Coffee로 후원", hint: "해외 카드로 커피 한 잔 보낼 수 있어요",
+             url: URL(string: "https://buymeacoffee.com/ai.creator.zom")!),
+    ]
 }
