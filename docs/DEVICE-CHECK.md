@@ -89,7 +89,7 @@ open build/EdgeLink.app
 
 ## 9. 다른 Mac · 외장 모니터 여러 대
 
-준비: 집 Mac의 EdgeLink는 끄거나 잠자기 상태로 둔다 (아이폰은 블루투스 키보드·마우스로 한 번에 Mac 하나에만 붙는다). 새 Mac에서는 [Releases](https://github.com/JUNG-WOOSEUNG/EdgeLink/releases/latest)의 DMG로 설치하고, 막히면 시스템 설정 › 개인정보 보호 및 보안 › "그래도 열기".
+준비: 집 Mac의 EdgeLink는 끄거나 잠자기 상태로 둔다 (아이폰은 블루투스 키보드·마우스로 한 번에 Mac 하나에만 붙는다). 새 Mac에서는 [Releases](https://github.com/ai-creator-zom/EdgeLink/releases/latest)의 DMG로 설치하고, 막히면 시스템 설정 › 개인정보 보호 및 보안 › "그래도 열기".
 
 - [ ] 처음 설정 › 배치에 모니터 3대(내장 + 외장 2대)가 모두 나오고, 모니터끼리 맞닿은 가장자리는 고를 수 없다
 - [x] 외장 모니터(메인이 아닌 모니터)의 가장자리를 골라도 그 가장자리에서 넘어간다 — 2026-10-21 회사 Mac(MacBook + 외장 2대)에서 확인

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JUNG-WOOSEUNG/EdgeLink/releases/latest"><img src="https://img.shields.io/github/v/release/JUNG-WOOSEUNG/EdgeLink?label=%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C&color=0077B6" alt="최신 릴리스"></a>
+  <a href="https://github.com/ai-creator-zom/EdgeLink/releases/latest"><img src="https://img.shields.io/github/v/release/ai-creator-zom/EdgeLink?label=%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C&color=0077B6" alt="최신 릴리스"></a>
   <img src="https://img.shields.io/badge/macOS-13%2B-0077B6" alt="macOS 13 이상">
   <img src="https://img.shields.io/badge/iOS-13%2B-0077B6" alt="iOS 13 이상">
   <img src="https://img.shields.io/badge/Swift-6-F05138" alt="Swift 6">
@@ -50,7 +50,7 @@ EdgeLink는 그 빈자리를 채워요. **Mac 키보드·트랙패드를 아이�
 
 ## 설치하기
 
-1. [Releases](https://github.com/JUNG-WOOSEUNG/EdgeLink/releases/latest)에서 `EdgeLink.dmg`를 받아요.
+1. [Releases](https://github.com/ai-creator-zom/EdgeLink/releases/latest)에서 `EdgeLink.dmg`를 받아요.
 2. DMG를 열고 EdgeLink를 Applications 폴더로 끌어 놓아요.
 3. Applications에서 EdgeLink를 열면 처음 설정이 시작돼요. 아래 네 단계를 따라가면 3분 정도면 끝나요.
 
@@ -262,7 +262,7 @@ docs/                  설계, 진행 기록, 화면 캡처, 도식 원본
 
 개발용 옵션: `EDGELINK_SNAPSHOT=<폴더>`(모든 화면을 PNG로 저장), `EDGELINK_SHOW_DIALOG=<이름>`(확인 창을 실제 창으로 띄우기), `EDGELINK_UPDATE_FEED=<주소>`(업데이트 확인 주소 바꾸기).
 
-설계는 [docs/DESIGN.md](docs/DESIGN.md), 진행 기록은 [docs/DEVLOG.md](docs/DEVLOG.md)에 있어요. 버그 제보와 아이디어는 [Issues](https://github.com/JUNG-WOOSEUNG/EdgeLink/issues)에 남겨 주세요.
+설계는 [docs/DESIGN.md](docs/DESIGN.md), 진행 기록은 [docs/DEVLOG.md](docs/DEVLOG.md)에 있어요. 버그 제보와 아이디어는 [Issues](https://github.com/ai-creator-zom/EdgeLink/issues)에 남겨 주세요.
 
 ## 후원
 

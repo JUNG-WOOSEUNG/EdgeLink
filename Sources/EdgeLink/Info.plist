@@ -21,7 +21,7 @@
 	<key>CFBundleVersion</key>
 	<string>22</string>
 	<key>EdgeLinkUpdateFeed</key>
-	<string>https://api.github.com/repos/JUNG-WOOSEUNG/EdgeLink/releases/latest</string>
+	<string>https://api.github.com/repos/ai-creator-zom/EdgeLink/releases/latest</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>LSUIElement</key>

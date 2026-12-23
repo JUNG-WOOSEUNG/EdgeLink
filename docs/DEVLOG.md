@@ -2,6 +2,11 @@
 
 날짜별로 결정한 것, 해본 것과 결과, 문제와 해결을 남겨요. 최신이 위에 있어요. 설계 기준은 [DESIGN.md](DESIGN.md)예요.
 
+## 2026-12-23 (GitHub 계정 이름 변경)
+
+- GitHub 계정 이름을 `ai-creator-zom`으로 바꿈. README 링크·배지, DEVICE-CHECK, LICENSE 저작권자, 앱의 업데이트 확인 주소(Info.plist `EdgeLinkUpdateFeed`), git 원격, 이 저장소의 커밋 작성자(noreply 이메일 포함)를 새 이름으로.
+- 이미 설치된 앱(0.4.8 이하)은 옛 주소 `api.github.com/repos/JUNG-WOOSEUNG/...`로 확인하는데, GitHub가 저장소 번호 주소로 넘겨 줘서 그대로 업데이트를 받는다(확인함). 다만 누군가 옛 이름을 새로 가져가면 이 넘겨주기가 끊기므로, 새 주소가 든 버전으로 빨리 옮겨 두는 게 안전하다.
+
 ## 2026-12-23 (후원 버튼, v0.4.6~0.4.7)
 
 - 설정 › 정보에 "후원" 섹션과 "후원하기" 버튼. 누를 때만 브라우저로 Buy Me a Coffee 페이지(https://buymeacoffee.com/ai.creator.zom)를 연다. 앱이 따로 접속하는 일은 없다. 주소는 `SupportLinks` 한 곳에.
