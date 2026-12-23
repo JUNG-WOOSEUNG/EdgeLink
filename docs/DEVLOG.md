@@ -6,7 +6,7 @@
 
 - 설정 › 정보에 "후원" 섹션과 "후원하기" 버튼. 누를 때만 브라우저로 Buy Me a Coffee 페이지(https://buymeacoffee.com/ai.creator.zom)를 연다. 앱이 따로 접속하는 일은 없다. 주소는 `SupportLinks` 한 곳에.
 - README 라이선스 앞에 후원 섹션(이모지 없이, shields 배지), `.github/FUNDING.yml`로 저장소 상단 Sponsor 버튼.
-- 카카오페이 송금 링크 추가(설정 › 정보에 줄 하나 더, README 배지, FUNDING.yml custom). 사용자가 같이 준 "Buy Me a Coffee" QR 이미지는 실제로는 은행 계좌번호가 든 토스 송금 QR이라 넣지 않음. 토스는 계좌번호가 안 보이는 토스 아이디 링크를 받으면 추가.
+- 카카오페이 송금 링크 추가(설정 › 정보에 줄 하나 더, README 배지, FUNDING.yml custom). 사용자가 같이 준 "Buy Me a Coffee" QR 이미지는 실제로는 은행 계좌번호가 든 토스 송금 QR이라 넣지 않음. 토스는 사용자 결정으로 넣지 않음.
 
 ## 2026-11-27 (확인 창에 앱 표시)
 
