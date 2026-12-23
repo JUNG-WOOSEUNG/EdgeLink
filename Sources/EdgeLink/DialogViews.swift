@@ -620,3 +620,51 @@ struct UpdateView: View {
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.bgSidebar))
     }
 }
+
+/// 휴대폰에서만 열리는 후원 링크(카카오페이)를 QR로 보여 준다. 휴대폰 카메라로 스캔하면 바로 열린다.
+struct SupportQRView: View {
+    let link: SupportLinks.Link
+    let handle: DialogHandle
+
+    var body: some View {
+        DialogFrame(width: 360) {
+            VStack(alignment: .leading, spacing: Space.s) {
+                DialogTitle("휴대폰으로 스캔해 주세요")
+                Text("휴대폰 카메라로 QR을 비추면 카카오페이 송금 화면이 열려요. 금액은 그 화면에서 정해요.")
+                    .font(Typo.body).foregroundStyle(Color.textSecondary).lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let qr = QRCode.image(for: link.url.absoluteString) {
+                // 어두운 화면에서도 읽히게 흰 바탕 위에 검은 점. 흐려지지 않게 확대만 한다.
+                Image(nsImage: qr)
+                    .interpolation(.none)
+                    .resizable()
+                    .frame(width: 200, height: 200)
+                    .padding(Space.m)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.line, lineWidth: 1))
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel("카카오페이 송금 QR 코드")
+            }
+            DialogButtonRow {
+                Button("닫기") { handle.close() }
+                    .buttonStyle(DialogButtonStyle(kind: .primary))
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+}
+
+/// 문자열을 QR 그림으로 (Core Image 내장 생성기, 네트워크 안 씀). 한 칸 = 1픽셀이라 보여 줄 때 확대한다.
+enum QRCode {
+    static func image(for text: String) -> NSImage? {
+        guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+        filter.setValue(Data(text.utf8), forKey: "inputMessage")
+        filter.setValue("M", forKey: "inputCorrectionLevel")
+        guard let output = filter.outputImage else { return nil }
+        let scaled = output.transformed(by: CGAffineTransform(scaleX: 8, y: 8))
+        // 창에서 늘 같은 모양으로 그려지게 비트맵으로 만들어 둔다
+        guard let cg = CIContext().createCGImage(scaled, from: scaled.extent) else { return nil }
+        return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+    }
+}

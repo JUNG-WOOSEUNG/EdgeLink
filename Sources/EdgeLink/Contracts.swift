@@ -78,6 +78,8 @@ enum AppDialog: Equatable, Identifiable {
     case calibration
     /// 새 버전 알림 (자동 확인, 설정 › 정보 › 지금 확인)
     case update(version: String)
+    /// 설정 › 정보 › 후원: 휴대폰으로 스캔할 QR (카카오페이처럼 휴대폰에서만 열리는 후원)
+    case supportQR
 
     var id: String {
         switch self {
@@ -88,6 +90,7 @@ enum AppDialog: Equatable, Identifiable {
         case .connectionLog: return "connectionLog"
         case .calibration: return "calibration"
         case .update: return "update"
+        case .supportQR: return "supportQR"
         }
     }
 }

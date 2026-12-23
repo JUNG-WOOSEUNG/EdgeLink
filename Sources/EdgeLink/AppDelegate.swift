@@ -286,7 +286,7 @@ final class AppModel: NSObject, ObservableObject {
         // 개발용: 확인 창을 실제 창으로 바로 띄운다 (창 크기 맞추기 문제 재현)
         if let d = ProcessInfo.processInfo.environment["EDGELINK_SHOW_DIALOG"] {
             let dialog: AppDialog? = ["clipboard": .clipboardConfirm(sendable: 12, skipped: 3), "reset": .resetPairing,
-                                      "log": .connectionLog, "update": .update(version: "9.9.9"), "calibration": .calibration,
+                                      "log": .connectionLog, "update": .update(version: "9.9.9"), "calibration": .calibration, "support": .supportQR,
                                       "request": .connectionRequest(name: "지민의 iPhone", address: "00-11-22-33-44-55"),
                                       "conflict": .shortcutConflict(action: .toggleRemote, hotkey: Hotkey.defaults[.toggleRemote]!, conflictsWith: "입력 소스 전환")][d]
             if let dialog { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.present(dialog) } }

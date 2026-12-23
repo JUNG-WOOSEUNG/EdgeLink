@@ -271,7 +271,7 @@ EdgeLink는 혼자 만들어 무료로 공개한 앱이에요. 쓰시면서 도�
 [![카카오페이로 후원](https://img.shields.io/badge/%EC%B9%B4%EC%B9%B4%EC%98%A4%ED%8E%98%EC%9D%B4%EB%A1%9C_%ED%9B%84%EC%9B%90-FFEB00?style=for-the-badge&logo=kakao&logoColor=000)](https://qr.kakaopay.com/Ej8eYI4W9)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/ai.creator.zom)
 
-카카오페이는 카카오톡이 있으면 바로 보낼 수 있고, Buy Me a Coffee는 해외 카드로 결제해요. 앱에서는 설정 › 정보 › 후원에서 같은 페이지를 열 수 있어요.
+카카오페이는 휴대폰에서 열려요(카카오톡이 있으면 바로 보낼 수 있어요). 앱에서 누르면 휴대폰으로 스캔할 QR이 떠요. Buy Me a Coffee는 해외 카드로 결제해요. 앱에서는 설정 › 정보 › 후원에서 같은 페이지를 열 수 있어요.
 
 ## 라이선스
 

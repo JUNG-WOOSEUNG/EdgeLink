@@ -654,10 +654,13 @@ struct AboutTab: View {
                                 RowText(title: link.title, hint: link.hint)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 // 누를 때만 브라우저로 연다. 앱이 이 주소에 따로 접속하지는 않는다.
-                                Button("후원하기") { NSWorkspace.shared.open(link.url) }
+                                Button("후원하기") {
+                                    // 휴대폰에서만 열리는 곳은 QR을 보여 주고, 나머지는 브라우저로
+                                    if link.mobileOnly { model.dialogs.present(.supportQR) } else { NSWorkspace.shared.open(link.url) }
+                                }
                                     .buttonStyle(DimmablePillStyle(kind: .plain, height: 32))
                                     .accessibilityLabel("\(link.title) 후원하기")
-                                    .accessibilityHint("브라우저에서 후원 페이지를 열어요")
+                                    .accessibilityHint(link.mobileOnly ? "휴대폰으로 스캔할 QR 코드를 보여 줘요" : "브라우저에서 후원 페이지를 열어요")
                             }
                             .padding(.vertical, Space.m)
                             .frame(minHeight: 60)
@@ -686,12 +689,13 @@ enum SupportLinks {
         let title: String
         let hint: String
         let url: URL
+        /// 휴대폰 앱에서만 열린다 (Mac 브라우저로 열면 "모바일에서 열어 주세요"만 보임) → QR로 보여 준다
+        var mobileOnly = false
     }
 
-    static let all: [Link] = [
-        Link(title: "카카오페이로 후원", hint: "카카오톡이 있으면 바로 보낼 수 있어요",
-             url: URL(string: "https://qr.kakaopay.com/Ej8eYI4W9")!),
-        Link(title: "Buy Me a Coffee로 후원", hint: "해외 카드로 커피 한 잔 보낼 수 있어요",
-             url: URL(string: "https://buymeacoffee.com/ai.creator.zom")!),
-    ]
+    static let kakaoPay = Link(title: "카카오페이로 후원", hint: "휴대폰으로 QR을 스캔해 보내요",
+                               url: URL(string: "https://qr.kakaopay.com/Ej8eYI4W9")!, mobileOnly: true)
+    static let buyMeACoffee = Link(title: "Buy Me a Coffee로 후원", hint: "해외 카드로 커피 한 잔 보낼 수 있어요",
+                                   url: URL(string: "https://buymeacoffee.com/ai.creator.zom")!)
+    static let all: [Link] = [kakaoPay, buyMeACoffee]
 }

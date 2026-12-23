@@ -75,6 +75,8 @@ final class DialogPresenter: NSObject, NSWindowDelegate {
             CalibrationView(session: CalibrationSession(model: model), handle: handle)
         case .update:
             UpdateView(updater: model.updater, handle: handle)
+        case .supportQR:
+            SupportQRView(link: SupportLinks.kakaoPay, handle: handle)
         }
     }
 
@@ -151,6 +153,7 @@ extension AppDialog {
         case .connectionLog: return "connectionLog"
         case .calibration: return "calibration"
         case .update: return "update"
+        case .supportQR: return "supportQR"
         }
     }
 
@@ -172,6 +175,7 @@ extension AppDialog {
         case .connectionLog: return "연결 로그"
         case .calibration: return "돌아오는 위치 맞추기"
         case .update: return "업데이트"
+        case .supportQR: return "카카오페이로 후원"
         }
     }
 }
