@@ -778,15 +778,18 @@ struct PendingMotion {
     var isEmpty: Bool { dx == 0 && dy == 0 && wheel == 0 && pan == 0 }
 }
 
-/// 재연결 간격: 15초 → 1분 → 5분 (이후 5분 유지).
+/// 재연결 간격: 15초 → 15초 → 30초 → 1분 → 5분 (이후 5분 유지).
 public struct ReconnectPolicy {
     /// 처음 1분은 자주 (아이폰 블루투스를 다시 켜는 데 걸리는 시간), 그 뒤엔 점점 드물게
     public static let delays: [TimeInterval] = [15, 15, 30, 60, 300]
-    private var attempt = 0
-    public init() {}
+    public let delays: [TimeInterval]
+    public private(set) var attempt = 0
+    public init(delays: [TimeInterval] = ReconnectPolicy.delays) {
+        self.delays = delays.isEmpty ? ReconnectPolicy.delays : delays
+    }
     public mutating func nextDelay() -> TimeInterval {
         defer { attempt += 1 }
-        return ReconnectPolicy.delays[min(attempt, ReconnectPolicy.delays.count - 1)]
+        return delays[min(attempt, delays.count - 1)]
     }
     public mutating func reset() { attempt = 0 }
 }

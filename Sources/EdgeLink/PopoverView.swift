@@ -693,13 +693,13 @@ struct DisconnectedCard: View {
 
     /// 처음엔 다음 시도 시각만. 실패가 이어질 때만 할 일을 더한다 (원인 문구는 연결 로그에만).
     private func hasFailureHelp(now: Date) -> Bool {
-        (!model.disconnectedByUser && retryIn(now: now) != nil) || model.failureStreak >= 3
+        (!model.disconnectedByUser && (retryIn(now: now) != nil || reconnectPaused)) || model.failureStreak >= 3
     }
 
     private func failureHelp(now: Date) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             // 버튼이 할 일을 이미 말하므로, 자동으로 다시 시도할 때만 언제인지 적는다
-            if !model.disconnectedByUser, retryIn(now: now) != nil {
+            if !model.disconnectedByUser, retryIn(now: now) != nil || reconnectPaused {
                 Text(retrySentence(now: now).keepingWords)
                     .font(Typo.secondary).foregroundStyle(Color.textSecondary)
             }
@@ -767,6 +767,9 @@ struct DisconnectedCard: View {
         return "\(m / 60)시간 전에 끊겼어요"
     }
 
+    /// 아이폰이 근처에 없어 자동 재연결을 멈췄는지
+    private var reconnectPaused: Bool { settings.autoReconnect && model.hid.reconnectPaused }
+
     /// 다음 자동 재연결까지 남은 시간 (예약이 없으면 nil)
     private func retryIn(now: Date) -> TimeInterval? {
         guard settings.autoReconnect, let at = model.hid.nextReconnectAt else { return nil }
@@ -777,6 +780,7 @@ struct DisconnectedCard: View {
     private func retrySentence(now: Date) -> String {
         if model.disconnectedByUser { return "위 버튼을 누르면 다시 연결해요." }
         guard settings.autoReconnect else { return "자동 다시 연결이 꺼져 있어요. 설정 › 연결에서 켤 수 있어요." }
+        if reconnectPaused { return "아이폰이 근처에 없는 것 같아 자동 연결을 멈췄어요. 아이폰이 가까이 있으면 위 버튼을 눌러 주세요." }
         guard let r = retryIn(now: now) else { return "위 버튼을 누르면 바로 연결해요." }
         if r < 1 { return "곧 자동으로 다시 시도해요." }
         if r < 60 { return "\(Int(r.rounded(.up)))초 뒤에 자동으로 다시 시도해요." }
@@ -793,7 +797,7 @@ struct DisconnectedCard: View {
 
     private func reason(now: Date) -> String {
         // 버튼이 할 일을 이미 말하므로 "위 버튼을 누르면…"은 붙이지 않는다
-        let retry = (!model.disconnectedByUser && retryIn(now: now) != nil) || !settings.autoReconnect
+        let retry = (!model.disconnectedByUser && (retryIn(now: now) != nil || reconnectPaused)) || !settings.autoReconnect
             ? " " + retrySentence(now: now) : ""
         switch model.connection {
         case .connecting, .pairing:

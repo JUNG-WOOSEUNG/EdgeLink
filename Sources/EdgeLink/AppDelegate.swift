@@ -140,7 +140,7 @@ final class AppModel: NSObject, ObservableObject {
                       !self.isConnected, let a = self.settings.lastDeviceAddress else { return }
                 self.reconnectAfterWake = false
                 if case .connecting = self.connection { return }
-                self.connect(address: a)
+                self.connect(address: a, automatic: true)
             }
         }.store(in: &bag)
         permissions.$bluetooth.removeDuplicates().sink { [weak self] state in
@@ -352,7 +352,7 @@ final class AppModel: NSObject, ObservableObject {
         hid.defaultAddress = settings.lastDeviceAddress
         hid.listen()
         if settings.onboardingDone, let address = settings.lastDeviceAddress {
-            connect(address: address)
+            connect(address: address, automatic: true)
         }
     }
 
@@ -381,7 +381,8 @@ final class AppModel: NSObject, ObservableObject {
     // MARK: 연결
 
     /// 페어링이 안 된 기기면 페어링부터 하고 HID로 연결한다.
-    func connect(address: String) {
+    /// automatic: 앱이 알아서 하는 연결 (앱 시작·잠 깨기·블루투스 켜기). 아이폰이 근처에 없어 자동 재연결을 멈춘 상태면 한 번만 불러 본다.
+    func connect(address: String, automatic: Bool = false) {
         startBluetoothIfAllowed()
         guard bluetoothStarted else { return }
         disconnectedByUser = false
@@ -389,6 +390,12 @@ final class AppModel: NSObject, ObservableObject {
         let paired = IOBluetoothDevice(addressString: address)?.isPaired() ?? false
         if paired {
             connection = .connecting
+            if automatic, hid.reconnectPaused {
+                do { try hid.connect(address: address, automatic: true) } catch {
+                    connection = .failed(message: "\(error)")
+                }
+                return
+            }
             hid.resetReconnectPolicy()  // 직접 다시 연결하면 다음 자동 시도는 15초부터
             do { try hid.connect(address: address) } catch {
                 connection = .failed(message: "\(error)")
@@ -680,7 +687,7 @@ extension AppModel: CBCentralManagerDelegate {
         bluetoothPoweredOn = on
         if on {
             startBluetoothIfAllowed()
-            if settings.onboardingDone, !isConnected, let a = settings.lastDeviceAddress { connect(address: a) }
+            if settings.onboardingDone, !isConnected, let a = settings.lastDeviceAddress { connect(address: a, automatic: true) }
         } else {
             hid.cancelReconnect()
             connection = .failed(message: "Mac 블루투스가 꺼져 있어요")

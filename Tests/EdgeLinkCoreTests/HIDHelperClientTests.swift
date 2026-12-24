@@ -84,8 +84,23 @@ private final class Bench {
         t.watchInterval = 0.02
         t.freshRestartDelay = 0.05
         t.restart = HelperRestartPolicy(delays: [0.05])
+        t.reconnectDelays = [0.1]
+        t.freshRestartMinInterval = 0.2
         return t
     }
+
+    /// 모든 도우미에 보낸 연결 명령 수
+    var connectCount: Int {
+        links.reduce(0) { n, l in n + l.sent.filter { if case .connect = $0 { return true } else { return false } }.count }
+    }
+
+    /// 지금 도우미가 연결 실패를 알린 것처럼 (기본: 아이폰이 근처에 없어 시간 초과)
+    func failAttempt(stage: String = "기기 연결", code: IOReturn = kIOReturnTimeout) {
+        links.last?.emit(.state(.disconnected(.openFailed(stage: stage, code: code))))
+    }
+
+    var paused: Bool { onQueue { client.reconnectPaused } }
+    var nextReconnectAt: Date? { onQueue { client.nextReconnectAt } }
 
     func onQueue<T>(_ work: () throws -> T) rethrows -> T { try queue.sync(execute: work) }
     var state: BluetoothHID.State { onQueue { client.state } }
@@ -120,7 +135,7 @@ struct HIDHelperClientTests {
         #expect(b.links.count == 1)
         let sent = b.links[0].sent
         #expect(Array(sent.prefix(5)) == [
-            .setAutoReconnect(true), .setKeepAlive(false), .setDefaultAddress(address),
+            .setAutoReconnect(false), .setKeepAlive(false), .setDefaultAddress(address),
             .setAcceptPolicy(address: address, acceptAll: false), .publish(name: "EdgeLink"),
         ])
         #expect(sent.contains(.listen))
@@ -156,14 +171,16 @@ struct HIDHelperClientTests {
         #expect(b.wait { b.links.count == 2 })
         // 새 도우미에 설정을 다시 보내고 기본 기기에 다시 연결한다
         let sent = b.links[1].sent
-        #expect(sent.first == .setAutoReconnect(true))
+        // 자동 재연결은 앱이 맡으므로 도우미 것은 늘 끈다
+        #expect(sent.first == .setAutoReconnect(false))
+        // 연결된 채로 잃었으니 바로 다시 연결한다
         #expect(sent.last == .connect(address: address))
         #expect(b.state == .connecting(address: address))
     }
 
     @Test func noReconnectAfterUserDisconnect() throws {
         let b = Bench()
-        b.onQueue { b.client.autoReconnect = true }
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
         try b.onQueue { try b.client.connect(address: address) }
         b.links[0].emit(.state(.connected(address: address)))
         b.onQueue { b.client.disconnect() }
@@ -172,6 +189,10 @@ struct HIDHelperClientTests {
         b.links[0].exit(1)
         #expect(b.wait { b.links.count == 2 })
         #expect(!b.links[1].sent.contains { if case .connect = $0 { return true } else { return false } })
+        // 재연결 간격이 지나도 기본 기기로 다시 부르지 않는다
+        usleep(300_000)
+        #expect(b.connectCount == 1)
+        #expect(b.nextReconnectAt == nil)
         // 끊긴 상태였으니 helperLost로 바꾸지 않는다
         #expect(!b.recorder.states.contains(.disconnected(.helperLost)))
     }
@@ -250,16 +271,196 @@ struct HIDHelperClientTests {
         #expect(b.links.count == 2)
     }
 
-    @Test func twoAutomaticFailuresUseFreshHelper() throws {
+    @Test func twoAutomaticFailuresUseFreshHelperAfterTheDelay() throws {
         let b = Bench()
         b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
         try b.onQueue { try b.client.connect(address: address) }
-        b.links[0].emit(.state(.disconnected(.openFailed(stage: "기기 연결", code: -536870186))))
-        usleep(100_000)
+        b.failAttempt()
+        // 바로 다시 부르지 않고 간격을 기다린 뒤 같은 도우미로
+        usleep(30_000)
+        #expect(b.connectCount == 1)
+        #expect(b.wait { b.connectCount == 2 })
         #expect(b.links.count == 1)
-        b.links[0].emit(.state(.disconnected(.openFailed(stage: "기기 연결", code: -536870186))))
+        // 두 번째 실패 뒤엔 바로 새로 띄우지 않고, 간격이 지난 다음 시도를 새 도우미로
+        b.failAttempt()
+        usleep(30_000)
+        #expect(b.links.count == 1)
         #expect(b.wait { b.links.count == 2 })
-        #expect(b.links[1].sent.last == .connect(address: address))
+        #expect(b.links[0].terminated)
+        #expect(b.wait { b.links[1].sent.last == .connect(address: address) })
+    }
+
+    /// 실사용 제보: 아이폰을 두고 나간 동안 도우미를 새로 띄울 때마다 간격이 15초로 돌아가 끝없이 불렀다
+    @Test func backoffKeepsGrowingAcrossFreshHelpers() throws {
+        var t = Bench.fastTiming()
+        t.reconnectDelays = [0.05, 0.05, 0.15, 0.3]
+        t.freshRestartMinInterval = 0
+        t.pauseAfterUnreachable = 100
+        let b = Bench(timing: t)
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
+        try b.onQueue { try b.client.connect(address: address) }
+        var times: [Date] = [Date()]
+        for n in 2...6 {
+            b.failAttempt()
+            #expect(b.wait { b.connectCount == n && b.links.last?.sent.last == .connect(address: address) })
+            times.append(Date())
+        }
+        let gaps = zip(times.dropFirst(), times).map { $0.timeIntervalSince($1) }
+        // 새 도우미(2·4번째 실패 뒤)를 거쳐도 0.05 → 0.05 → 0.15 → 0.3 → 0.3으로 이어진다
+        #expect(b.links.count >= 3)
+        #expect(gaps[2] >= 0.14)
+        #expect(gaps[3] >= 0.29)
+        #expect(gaps[4] >= 0.29)
+    }
+
+    @Test func unreachableIPhonePausesAutoReconnect() throws {
+        var t = Bench.fastTiming()
+        t.reconnectDelays = [0.05]
+        t.pauseAfterUnreachable = 3
+        let b = Bench(timing: t)
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
+        try b.onQueue { try b.client.connect(address: address) }
+        b.failAttempt()
+        #expect(b.wait { b.connectCount == 2 })
+        b.failAttempt()
+        #expect(b.wait { b.connectCount == 3 })
+        b.failAttempt()   // 3번 연달아 응답 없음 → 멈춤
+        #expect(b.wait { b.paused })
+        #expect(b.nextReconnectAt == nil)
+        usleep(400_000)
+        #expect(b.connectCount == 3)
+        // 직접 연결하면 다시 시작
+        try b.onQueue { try b.client.connect(address: address) }
+        #expect(!b.paused)
+        #expect(b.wait { b.connectCount == 4 })
+        b.failAttempt()
+        #expect(b.wait { b.connectCount == 5 })   // 셈을 비웠으니 다시 자동으로
+    }
+
+    @Test func connectionFromIPhoneEndsPause() throws {
+        var t = Bench.fastTiming()
+        t.reconnectDelays = [0.05]
+        t.pauseAfterUnreachable = 1
+        let b = Bench(timing: t)
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
+        try b.onQueue { try b.client.connect(address: address) }
+        b.failAttempt()
+        #expect(b.wait { b.paused })
+        // 아이폰이 연결해 옴
+        b.links.last?.emit(.state(.connected(address: address)))
+        #expect(b.wait { b.state == .connected(address: address) })
+        #expect(!b.paused)
+        // 다시 끊기면 자동 재연결이 다시 돈다
+        b.links.last?.emit(.state(.disconnected(.channelClosed)))
+        #expect(b.wait { b.connectCount == 2 })
+    }
+
+    @Test func channelRefusalsDoNotPause() throws {
+        var t = Bench.fastTiming()
+        t.reconnectDelays = [0.05]
+        t.pauseAfterUnreachable = 2
+        let b = Bench(timing: t)
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
+        try b.onQueue { try b.client.connect(address: address) }
+        // 채널 단계 실패는 아이폰이 근처에 있다는 뜻이라 멈추지 않는다
+        for n in 2...4 {
+            b.failAttempt(stage: "제어 채널(0x11)", code: kIOReturnTimeout)
+            #expect(b.wait { b.connectCount == n && b.links.last?.sent.last == .connect(address: address) })
+        }
+        #expect(!b.paused)
+        // 응답 없음 사이에 채널 실패가 끼면 연달아로 세지 않는다
+        b.failAttempt()
+        #expect(b.wait { b.connectCount == 5 && b.links.last?.sent.last == .connect(address: address) })
+        b.failAttempt(stage: "인터럽트 채널(0x13)", code: kIOReturnError)
+        #expect(b.wait { b.connectCount == 6 && b.links.last?.sent.last == .connect(address: address) })
+        b.failAttempt()
+        #expect(b.wait { b.connectCount == 7 && b.links.last?.sent.last == .connect(address: address) })
+        #expect(!b.paused)
+    }
+
+    @Test func helperLostWhileConnectingWaitsForTheDelay() throws {
+        var t = Bench.fastTiming()
+        t.reconnectDelays = [0.3]
+        let b = Bench(timing: t)
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
+        try b.onQueue { try b.client.connect(address: address) }
+        #expect(b.state == .connecting(address: address))
+        b.links[0].exit(9)   // 아이폰을 부르는 중에 도우미가 끝남
+        #expect(b.wait { b.links.count == 2 })
+        // 새 도우미가 바로 부르지 않는다
+        usleep(150_000)
+        #expect(b.connectCount == 1)
+        #expect(b.nextReconnectAt != nil)
+        #expect(b.wait { b.connectCount == 2 })
+    }
+
+    @Test func turningOffAutoReconnectCancelsTheSchedule() throws {
+        let b = Bench()
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
+        try b.onQueue { try b.client.connect(address: address) }
+        b.failAttempt()
+        #expect(b.wait { b.nextReconnectAt != nil })
+        b.onQueue { b.client.autoReconnect = false }
+        #expect(b.nextReconnectAt == nil)
+        usleep(300_000)
+        #expect(b.connectCount == 1)
+        // 도우미 쪽 자동 재연결은 켜라고 보낸 적이 없다
+        #expect(!b.links.flatMap(\.sent).contains(.setAutoReconnect(true)))
+    }
+
+    /// 끊기 직전에 도우미가 보낸 실패 소식이 늦게 와도 다시 붙지 않는다 (코드 검토에서 찾은 경쟁)
+    @Test func lateFailureAfterUserDisconnectDoesNotReconnect() throws {
+        let b = Bench()
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
+        try b.onQueue { try b.client.connect(address: address) }
+        b.onQueue { b.client.disconnect() }
+        b.failAttempt()
+        b.links[0].emit(.state(.disconnected(.channelClosed)))
+        #expect(b.wait { b.state == .disconnected(.channelClosed) })
+        #expect(b.nextReconnectAt == nil)
+        usleep(300_000)
+        #expect(b.connectCount == 1)
+        // 다시 직접 연결하면 자동 재연결도 다시 돈다
+        try b.onQueue { try b.client.connect(address: address) }
+        #expect(b.wait { b.connectCount == 2 })
+        b.failAttempt()
+        #expect(b.wait { b.connectCount == 3 })
+    }
+
+    /// 멈춘 상태에서 앱이 알아서 하는 연결(잠 깨기 등)은 한 번만 불러 보고 다시 멈춘다
+    @Test func automaticConnectWhilePausedTriesOnlyOnce() throws {
+        var t = Bench.fastTiming()
+        t.reconnectDelays = [0.05]
+        t.pauseAfterUnreachable = 3
+        let b = Bench(timing: t)
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
+        try b.onQueue { try b.client.connect(address: address) }
+        for n in 2...3 { b.failAttempt(); #expect(b.wait { b.connectCount == n }) }
+        b.failAttempt()
+        #expect(b.wait { b.paused })
+        // 잠 깨기: 한 번 부름
+        try b.onQueue { try b.client.connect(address: address, automatic: true) }
+        #expect(b.wait { b.connectCount == 4 })
+        #expect(!b.paused)
+        b.failAttempt()
+        #expect(b.wait { b.paused })   // 바로 다시 멈춤
+        usleep(300_000)
+        #expect(b.connectCount == 4)
+        // 직접 연결하면 셈을 비우고 평소처럼 자동 재연결
+        try b.onQueue { try b.client.connect(address: address) }
+        #expect(b.wait { b.connectCount == 5 && b.links.last?.sent.last == .connect(address: address) })
+        b.failAttempt()
+        #expect(b.wait { b.connectCount == 6 })
+        #expect(!b.paused)
+    }
+
+    @Test func classifiesUnreachableFailures() {
+        #expect(HIDHelperClient.isUnreachable(stage: "기기 연결", code: kIOReturnTimeout))
+        #expect(HIDHelperClient.isUnreachable(stage: "연결", code: kIOReturnTimeout))
+        #expect(HIDHelperClient.isUnreachable(stage: "기기 연결", code: kIOReturnNoDevice))
+        #expect(!HIDHelperClient.isUnreachable(stage: "제어 채널(0x11)", code: kIOReturnTimeout))
+        #expect(!HIDHelperClient.isUnreachable(stage: "기기 연결", code: kIOReturnError))
+        #expect(UInt32(bitPattern: kIOReturnTimeout) == 0xE00002D6)   // 제보 로그의 코드
     }
 
     @Test func forwardsRejectedIncomingAndFailures() throws {

@@ -102,6 +102,11 @@ public final class HIDHelperClient {
         public var freshRestartMinInterval: TimeInterval = 30
         public var freshRestartDelay: TimeInterval = 1
         public var restart = HelperRestartPolicy()
+        /// 자동 재연결 간격. 도우미를 새로 띄워도 이어서 센다 (전엔 도우미 안에 있어서 새로 띄울 때마다 15초로 돌아갔다)
+        public var reconnectDelays: [TimeInterval] = ReconnectPolicy.delays
+        /// 아이폰이 이만큼 연달아 응답하지 않으면(근처에 없음) 자동 재연결을 멈춘다.
+        /// 블루투스로 아이폰을 부르는 동안 같은 무선 칩을 쓰는 2.4GHz Wi-Fi가 크게 느려진다 (실사용 제보: 손실 10~38%).
+        public var pauseAfterUnreachable = 5
         public init() {}
     }
 
@@ -110,12 +115,15 @@ public final class HIDHelperClient {
     public var isConnected: Bool { if case .connected = state { return true } else { return false } }
     /// 다음 자동 재연결 예약 시각 (팝오버의 "1분 뒤에 다시 시도해요")
     public private(set) var nextReconnectAt: Date?
+    /// 아이폰이 근처에 없어 자동 재연결을 멈춘 상태. 직접 연결하거나 아이폰이 연결해 오면 풀린다.
+    public private(set) var reconnectPaused = false
 
     public var defaultAddress: String? {
         didSet { if defaultAddress != oldValue { sendNow(.setDefaultAddress(defaultAddress)) } }
     }
+    /// 자동 재연결은 앱 쪽(이 객체)이 맡는다. 도우미에는 늘 꺼 두라고 보낸다.
     public var autoReconnect = false {
-        didSet { if autoReconnect != oldValue { sendNow(.setAutoReconnect(autoReconnect)) } }
+        didSet { if !autoReconnect { cancelScheduledReconnect(); reconnectPaused = false } }
     }
     /// 아이폰 조작 중 블루투스를 깨워 두기 (도우미가 다시 떠도 다시 보낸다)
     public var keepAlive = false {
@@ -153,6 +161,15 @@ public final class HIDHelperClient {
     /// 마지막으로 연결된 뒤 연결 시도가 실패한 횟수. 한 번 끊긴 뒤 같은 도우미로는 다시 붙지 않고
     /// 새로 띄우면 바로 붙는 일이 실기기에서 거듭 있었다(블루투스 껐다 켜기, 자리 옮겨 끊긴 뒤).
     private var failuresSinceConnected = 0
+    /// 아이폰이 응답하지 않은(근처에 없음) 시도가 연달아 몇 번인지. `pauseAfterUnreachable`에 닿으면 멈춘다.
+    private var unreachableStreak = 0
+    private var reconnectPolicy: ReconnectPolicy
+    /// 예약한 자동 재연결 표 (취소하거나 다시 예약하면 올려서 예전 예약은 버린다)
+    private var reconnectToken = 0
+    /// 연결된 채로 도우미를 잃었는지 (그때만 새 도우미가 바로 다시 연결한다)
+    private var lostWhileConnected = false
+    /// 사용자가 끊었다. 끊기 직전에 도우미가 보낸 실패·끊김 소식이 늦게 와도 자동 재연결을 예약하지 않는다
+    private var userDisconnected = false
     private var shuttingDown = false
     private var silentReported = false
     private var watchTimer: DispatchSourceTimer?
@@ -175,6 +192,7 @@ public final class HIDHelperClient {
         self.launcher = launcher
         self.queue = queue
         self.timing = timing
+        self.reconnectPolicy = ReconnectPolicy(delays: timing.reconnectDelays)
     }
 
     deinit {
@@ -236,19 +254,39 @@ public final class HIDHelperClient {
 
     // MARK: 연결 (Mac → 아이폰)
 
+    /// automatic: 앱이 알아서 하는 연결(앱 시작, 잠 깨기, 블루투스 켜기). 아이폰이 근처에 없어 멈춘 상태면
+    /// 한 번만 불러 보고, 안 되면 다시 멈춘다 (원격 접속으로 맥을 깨울 때마다 몇 분씩 부르지 않게).
+    public func connect(address: String, automatic: Bool) throws {
+        let keepStreak = automatic && reconnectPaused
+        try connect(address: address)
+        if keepStreak {
+            unreachableStreak = timing.pauseAfterUnreachable - 1
+            HIDLog.info("아이폰이 근처에 없어 멈춰 둔 상태라 한 번만 불러 봐요")
+        }
+    }
+
     public func connect(address: String) throws {
         guard bluetoothPoweredOn() else { throw BluetoothHID.HIDError.bluetoothOff }
         guard Self.isValidAddress(address) else { throw BluetoothHID.HIDError.invalidAddress(address) }
-        wantedAddress = address
-        nextReconnectAt = nil
+        cancelScheduledReconnect()
+        userDisconnected = false
+        // 직접(또는 앱이) 연결하면 멈춘 자동 재연결도 다시 센다
+        reconnectPaused = false
+        unreachableStreak = 0
         // 실패한 뒤 직접 다시 연결하면 도우미부터 새로 띄운다 (같은 도우미로는 다시 붙지 않던 일이 있었다)
-        if failuresSinceConnected > 0, let old = takeLink() {
+        startConnect(address, fresh: failuresSinceConnected > 0, why: "연결이 실패한 뒤라 블루투스 도우미를 새로 띄우고 연결해요")
+    }
+
+    /// 연결 시작 (queue). fresh면 지금 도우미를 끝내고 새 도우미로 연결한다.
+    private func startConnect(_ address: String, fresh: Bool, why: String) {
+        wantedAddress = address
+        if fresh, let old = takeLink() {
             generation += 1
             old.terminate()
             failWaiters()
             lastFreshRestart = Date()
             connectOnLaunch = true
-            HIDLog.info("연결이 실패한 뒤라 블루투스 도우미를 새로 띄우고 연결해요")
+            HIDLog.info(why)
             setState(.connecting(address: address))
             scheduleLaunch(after: timing.freshRestartDelay)
             return
@@ -263,19 +301,25 @@ public final class HIDHelperClient {
     }
 
     public func disconnect() {
+        userDisconnected = true
         wantedAddress = nil
         connectOnLaunch = false
-        nextReconnectAt = nil
+        cancelScheduledReconnect()
         sendNow(.disconnect)
     }
 
     public func cancelReconnect() {
-        nextReconnectAt = nil
+        cancelScheduledReconnect()
         sendNow(.cancelReconnect)
     }
 
     /// 사용자가 직접 다시 연결하면 재연결 간격을 처음(15초)부터 다시 센다
-    public func resetReconnectPolicy() { sendNow(.resetReconnectPolicy) }
+    public func resetReconnectPolicy() {
+        reconnectPolicy.reset()
+        unreachableStreak = 0
+        reconnectPaused = false
+        sendNow(.resetReconnectPolicy)
+    }
 
     /// 앱을 끝낼 때. 끊고 도우미가 끝나기를 잠깐 기다린다.
     public func shutdown(timeout: TimeInterval = 0.5) {
@@ -433,19 +477,25 @@ public final class HIDHelperClient {
         silentReported = false
         startWatch()
 
-        // 설정 다시 보내기: 받기 규칙과 기본 주소를 SDP·연결 받기보다 먼저
-        sendNow(.setAutoReconnect(autoReconnect))
+        // 설정 다시 보내기: 받기 규칙과 기본 주소를 SDP·연결 받기보다 먼저.
+        // 자동 재연결은 앱이 맡으므로 도우미 것은 끈다 (도우미를 새로 띄우면 간격 셈이 처음으로 돌아가 15초마다 끝없이 불렀다)
+        sendNow(.setAutoReconnect(false))
         sendNow(.setKeepAlive(keepAlive))
         sendNow(.setDefaultAddress(defaultAddress))
         sendNow(.setAcceptPolicy(address: acceptPolicy.address, acceptAll: acceptPolicy.acceptAll))
         if let name = serviceName { sendNow(.publish(name: name)) }
         if listening { sendNow(.listen) }
-        if let a = wantedAddress, connectOnLaunch || (reconnect && autoReconnect) {
+        if let a = wantedAddress, connectOnLaunch || (reconnect && autoReconnect && lostWhileConnected) {
+            // 직접 연결했거나, 연결된 채로 도우미를 잃었을 때만 바로 연결한다
             HIDLog.info("새 블루투스 도우미로 다시 연결해요")
             sendNow(.connect(address: a))
             setState(.connecting(address: a))
+        } else if reconnect, wantedAddress != nil, nextReconnectAt == nil, !reconnectPaused {
+            // 연결 시도 중에 잃었으면 바로 부르지 않고 재연결 간격을 따른다
+            scheduleAutoReconnect()
         }
         connectOnLaunch = false
+        lostWhileConnected = false
     }
 
     private func scheduleLaunch(after delay: TimeInterval) {
@@ -467,9 +517,16 @@ public final class HIDHelperClient {
         if kill { old?.terminate() }
         failWaiters()
         HIDLog.warn(why)
-        nextReconnectAt = nil
+        // 예약된 자동 재연결은 앱 쪽에 있어서 도우미를 잃어도 그대로 이어진다
         switch state {
-        case .connected, .connecting: setState(.disconnected(.helperLost))
+        case .connected:
+            lostWhileConnected = true
+            setState(.disconnected(.helperLost))
+        case .connecting:
+            // 연결 시도 중에 도우미가 멈추거나 끝남: 응답 없는 시도로 센다
+            failuresSinceConnected += 1
+            unreachableStreak += 1
+            setState(.disconnected(.helperLost))
         default: break
         }
         guard !shuttingDown else { return }
@@ -544,19 +601,26 @@ public final class HIDHelperClient {
             switch s {
             case .connected(let a):
                 wantedAddress = a
+                userDisconnected = false
                 failuresSinceConnected = 0
-            case .disconnected(.user), .disconnected(.virtualCableUnplug): wantedAddress = nil
-            case .disconnected(.openFailed):
+                unreachableStreak = 0
+                reconnectPaused = false
+                reconnectPolicy.reset()
+                cancelScheduledReconnect()
+            case .disconnected(.user), .disconnected(.virtualCableUnplug):
+                wantedAddress = nil
+                cancelScheduledReconnect()
+            case let .disconnected(.openFailed(stage, code)):
                 failuresSinceConnected += 1
+                if Self.isUnreachable(stage: stage, code: code) { unreachableStreak += 1 } else { unreachableStreak = 0 }
+                scheduleAutoReconnect()
+            case .disconnected(.channelClosed), .disconnected(.stalled):
+                scheduleAutoReconnect()
             default: break
             }
             setState(s)
-            // 자동 재연결이 두 번 연달아 실패하면 다음 시도는 새 도우미로 (30초에 한 번까지)
-            if case .disconnected(.openFailed) = s, failuresSinceConnected >= 2, failuresSinceConnected % 2 == 0 {
-                freshRestart()
-            }
-        case .reconnectScheduled(let seconds):
-            nextReconnectAt = seconds.map { Date().addingTimeInterval($0) }
+        case .reconnectScheduled:
+            break  // 도우미의 자동 재연결은 꺼 둔다 (앱이 맡음)
         case let .incomingRejected(address, name):
             delegate?.hid(self, didRejectIncoming: address, name: name)
         case .leds(let raw):
@@ -585,7 +649,57 @@ public final class HIDHelperClient {
         lastFreshRestart = now
         if wantedAddress == nil { wantedAddress = defaultAddress }
         connectOnLaunch = wantedAddress != nil
+        if connectOnLaunch { cancelScheduledReconnect() }   // 새 도우미가 바로 연결하므로 예약은 버린다
         helperLost("블루투스 도우미를 새로 띄워 블루투스 상태를 비워요", kill: true, delay: timing.freshRestartDelay)
+    }
+
+    // MARK: 내부: 자동 재연결 (앱 쪽)
+
+    /// 아이폰이 근처에 없거나 꺼져 있어 응답하지 않은 실패인지 (기기 호출 시간 초과).
+    /// 채널 단계 실패는 아이폰이 근처에 있다는 뜻이라 세지 않는다.
+    static func isUnreachable(stage: String, code: IOReturn) -> Bool {
+        (code == kIOReturnTimeout || code == kIOReturnNoDevice) && !stage.contains("채널")
+    }
+
+    /// 끊기거나 연결에 실패한 뒤 다음 자동 재연결을 예약한다 (queue).
+    /// 간격은 도우미를 새로 띄워도 이어지고, 아이폰이 연달아 응답하지 않으면 멈춘다.
+    private func scheduleAutoReconnect() {
+        guard autoReconnect, !shuttingDown, !userDisconnected, let address = wantedAddress ?? defaultAddress else { return }
+        if unreachableStreak >= timing.pauseAfterUnreachable {
+            cancelScheduledReconnect()
+            if !reconnectPaused {
+                HIDLog.warn("아이폰이 \(unreachableStreak)번 연달아 응답하지 않아 자동 다시 연결을 멈춰요. 직접 연결하거나 아이폰이 연결해 오면 다시 시작해요")
+            }
+            reconnectPaused = true
+            return
+        }
+        let delay = reconnectPolicy.nextDelay()
+        reconnectToken += 1
+        let token = reconnectToken
+        nextReconnectAt = Date().addingTimeInterval(delay)
+        HIDLog.info("\(Int(delay))초 뒤 다시 연결 (자동 \(reconnectPolicy.attempt)번째)")
+        queue.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.fireAutoReconnect(token: token, address: address)
+        }
+    }
+
+    private func fireAutoReconnect(token: Int, address: String) {
+        guard token == reconnectToken, !shuttingDown, autoReconnect, !reconnectPaused, !userDisconnected else { return }
+        nextReconnectAt = nil
+        switch state {
+        case .connected, .connecting: return
+        default: break
+        }
+        guard bluetoothPoweredOn() else { return }   // 블루투스가 켜지면 앱이 다시 연결한다
+        // 두 번 연달아 실패할 때마다 다음 시도는 새 도우미로 (같은 도우미로는 다시 붙지 않던 일이 있었다. 30초에 한 번까지)
+        let recent = lastFreshRestart.map { Date().timeIntervalSince($0) < timing.freshRestartMinInterval } ?? false
+        let fresh = failuresSinceConnected >= 2 && failuresSinceConnected % 2 == 0 && !recent
+        startConnect(address, fresh: fresh, why: "연달아 실패해서 블루투스 도우미를 새로 띄워 다시 연결해요")
+    }
+
+    private func cancelScheduledReconnect() {
+        reconnectToken += 1
+        nextReconnectAt = nil
     }
 
     private func setState(_ s: BluetoothHID.State) {
