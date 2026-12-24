@@ -780,7 +780,7 @@ struct DisconnectedCard: View {
     private func retrySentence(now: Date) -> String {
         if model.disconnectedByUser { return "위 버튼을 누르면 다시 연결해요." }
         guard settings.autoReconnect else { return "자동 다시 연결이 꺼져 있어요. 설정 › 연결에서 켤 수 있어요." }
-        if reconnectPaused { return "아이폰이 근처에 없는 것 같아 자동 연결을 멈췄어요. 아이폰이 가까이 있으면 위 버튼을 눌러 주세요." }
+        if reconnectPaused { return "아이폰이 근처에 없는 것 같아 다시 시도하지 않아요. 아이폰이 가까이 있으면 위 버튼을 눌러 주세요." }
         guard let r = retryIn(now: now) else { return "위 버튼을 누르면 바로 연결해요." }
         if r < 1 { return "곧 자동으로 다시 시도해요." }
         if r < 60 { return "\(Int(r.rounded(.up)))초 뒤에 자동으로 다시 시도해요." }

@@ -86,6 +86,7 @@ private final class Bench {
         t.restart = HelperRestartPolicy(delays: [0.05])
         t.reconnectDelays = [0.1]
         t.freshRestartMinInterval = 0.2
+        t.pauseAfterUnreachable = 100   // 간격·새 도우미 시험용. 멈춤은 따로 시험한다
         return t
     }
 
@@ -452,6 +453,33 @@ struct HIDHelperClientTests {
         b.failAttempt()
         #expect(b.wait { b.connectCount == 6 })
         #expect(!b.paused)
+    }
+
+    /// 기본값: 아이폰이 응답하지 않으면 한 번만 부르고 멈춘다
+    @Test func byDefaultStopsAfterOneUnreachableAttempt() throws {
+        var t = Bench.fastTiming()
+        t.pauseAfterUnreachable = HIDHelperClient.Timing().pauseAfterUnreachable
+        #expect(t.pauseAfterUnreachable == 1)
+        let b = Bench(timing: t)
+        b.onQueue { b.client.autoReconnect = true; b.client.defaultAddress = address }
+        try b.onQueue { try b.client.connect(address: address, automatic: true) }
+        b.failAttempt()
+        #expect(b.wait { b.paused })
+        #expect(b.nextReconnectAt == nil)
+        usleep(300_000)
+        #expect(b.connectCount == 1)
+        // 연결됐다가 끊기면(아이폰을 들고 나감) 간격 뒤 한 번만 부르고 멈춘다
+        try b.onQueue { try b.client.connect(address: address) }
+        // 실패한 뒤라 새 도우미로 연결한다
+        #expect(b.wait { b.links.count == 2 && b.links[1].sent.last == .connect(address: address) })
+        b.links[1].emit(.state(.connected(address: address)))
+        #expect(b.wait { b.state == .connected(address: address) })
+        b.links[1].emit(.state(.disconnected(.channelClosed)))
+        #expect(b.wait { b.connectCount == 3 })
+        b.failAttempt()
+        #expect(b.wait { b.paused })
+        usleep(300_000)
+        #expect(b.connectCount == 3)
     }
 
     @Test func classifiesUnreachableFailures() {

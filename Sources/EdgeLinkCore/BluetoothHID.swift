@@ -190,7 +190,10 @@ public final class BluetoothHID: NSObject {
 
     /// 연결 전체 시간 제한. 넘으면 이번 시도를 버리고 자동 재연결 일정으로 넘긴다.
     public var connectTimeout: TimeInterval = 40
-    /// 기본 연결 페이지 시간 (0.625ms 단위, 16000 ≈ 10초)
+    /// 기본 연결 페이지 시간 (0.625ms 단위, 16000 ≈ 10초).
+    /// 실측(macOS 27): 이 값과 상관없이 응답 없는 기기는 15.4초 동안 부른다(8000으로 줄여도 같음).
+    /// 중간에 closeConnection해도, 비동기로 열어도 무선은 15.4초를 채운다. 그동안 2.4GHz Wi-Fi가 막히므로
+    /// 부르는 횟수를 줄이는 것만 할 수 있다 (HIDHelperClient.Timing.pauseAfterUnreachable).
     static let pageTimeout: BluetoothHCIPageTimeout = 16000
 
     private let btThread = BluetoothThread()

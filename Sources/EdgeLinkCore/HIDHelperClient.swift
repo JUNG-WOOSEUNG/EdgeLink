@@ -105,8 +105,9 @@ public final class HIDHelperClient {
         /// 자동 재연결 간격. 도우미를 새로 띄워도 이어서 센다 (전엔 도우미 안에 있어서 새로 띄울 때마다 15초로 돌아갔다)
         public var reconnectDelays: [TimeInterval] = ReconnectPolicy.delays
         /// 아이폰이 이만큼 연달아 응답하지 않으면(근처에 없음) 자동 재연결을 멈춘다.
-        /// 블루투스로 아이폰을 부르는 동안 같은 무선 칩을 쓰는 2.4GHz Wi-Fi가 크게 느려진다 (실사용 제보: 손실 10~38%).
-        public var pauseAfterUnreachable = 5
+        /// 블루투스로 아이폰을 부르는 동안 같은 무선 칩을 쓰는 2.4GHz Wi-Fi가 크게 느려진다 (실사용 제보: 손실 10~38%,
+        /// 실측: 부르는 동안 손실 39%·평균 221ms). 한 번 부르면 macOS가 15.4초를 채우므로, 외출 중 원격 접속을 위해 한 번만 불러 보고 멈춘다.
+        public var pauseAfterUnreachable = 1
         public init() {}
     }
 
@@ -255,7 +256,7 @@ public final class HIDHelperClient {
     // MARK: 연결 (Mac → 아이폰)
 
     /// automatic: 앱이 알아서 하는 연결(앱 시작, 잠 깨기, 블루투스 켜기). 아이폰이 근처에 없어 멈춘 상태면
-    /// 한 번만 불러 보고, 안 되면 다시 멈춘다 (원격 접속으로 맥을 깨울 때마다 몇 분씩 부르지 않게).
+    /// 한 번만 불러 보고, 안 되면 다시 멈춘다 (`pauseAfterUnreachable`를 늘려도 원격 접속으로 맥을 깨울 때마다 몇 분씩 부르지 않게).
     public func connect(address: String, automatic: Bool) throws {
         let keepStreak = automatic && reconnectPaused
         try connect(address: address)
