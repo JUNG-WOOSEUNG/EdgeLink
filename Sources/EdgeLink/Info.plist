@@ -22,9 +22,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.5.1</string>
+	<string>0.5.2</string>
 	<key>CFBundleVersion</key>
-	<string>25</string>
+	<string>26</string>
 	<key>EdgeLinkUpdateFeed</key>
 	<string>https://api.github.com/repos/ai-creator-zom/EdgeLink/releases/latest</string>
 	<key>LSMinimumSystemVersion</key>
