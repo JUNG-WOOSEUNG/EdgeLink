@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <b>한국어</b> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/ai-creator-zom/EdgeLink/releases/latest"><img src="https://img.shields.io/github/v/release/ai-creator-zom/EdgeLink?label=%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C&color=0077B6" alt="최신 릴리스"></a>
   <img src="https://img.shields.io/badge/macOS-13%2B-0077B6" alt="macOS 13 이상">
   <img src="https://img.shields.io/badge/iOS-13%2B-0077B6" alt="iOS 13 이상">
@@ -66,6 +70,8 @@ EdgeLink는 그 빈자리를 채워요. **Mac 키보드·트랙패드를 아이�
 | 4. 연습 | 실제로 넘어갔다 돌아오며 익혀요. |
 
 아직 Apple 공증을 받지 않은 베타라서 처음 열 때 macOS가 막을 수 있어요. 그러면 시스템 설정 › 개인정보 보호 및 보안 아래쪽의 "그래도 열기"를 한 번 눌러 주세요.
+
+앱은 macOS 언어를 따라가요. 한국어 macOS에서는 한국어로, 그 밖의 언어에서는 영어로 보여요.
 
 **요구 사항**: macOS 13 Ventura 이상의 Mac, iOS 13 이상의 아이폰(아이패드는 iPadOS 13.4 이상).
 
@@ -228,7 +234,7 @@ Mac이 아이폰에 "키보드+마우스" 장치로 자신을 알리고, 채널 
   <img src="docs/images/diagram-bluetooth.png" width="640" alt="블루투스 연결: SDP에 HID 서비스 등록 → 기본 연결 → 제어 채널 0x11 → 인터럽트 채널 0x13 → HID 장치로 인식">
 </p>
 
-연결이 끊기면 15·15·30·60·300초 간격으로 다시 시도하고, 아이폰이 먼저 다시 연결해 오면 받아요(처음 고른 기기만).
+연결이 끊기면 잠시 뒤 다시 시도해요. 아이폰이 응답하지 않으면(근처에 없을 때 등) 한 번만 부르고 멈춘 뒤, "다시 연결"을 누르거나 아이폰이 먼저 연결해 오기를 기다려요(처음 고른 기기만).
 
 ### HID 리포트
 
@@ -247,7 +253,7 @@ Xcode 없이 Command Line Tools(Swift 5.10 이상)만 있어도 돼요.
 ./scripts/test.sh               # 단위 테스트
 ./scripts/make-dmg.sh --build   # 릴리스 빌드와 끌어서 설치하는 DMG → build/EdgeLink.dmg
 ./scripts/release.sh 0.4.0 -F notes.md   # 버전 올림 → 테스트 → DMG → 태그 → GitHub 릴리스
-./scripts/render-diagrams.sh    # docs/diagrams 도식 원본 → README 이미지
+./scripts/render-diagrams.sh    # docs/diagrams 도식 원본 → README 이미지 (한국어·영어)
 ```
 
 ```
@@ -260,7 +266,9 @@ Tests/EdgeLinkCoreTests/   단위 테스트 (Swift Testing)
 docs/                  설계, 진행 기록, 화면 캡처, 도식 원본
 ```
 
-개발용 옵션: `EDGELINK_SNAPSHOT=<폴더>`(모든 화면을 PNG로 저장), `EDGELINK_SHOW_DIALOG=<이름>`(확인 창을 실제 창으로 띄우기), `EDGELINK_UPDATE_FEED=<주소>`(업데이트 확인 주소 바꾸기).
+화면 문구는 코드에 한국어로 쓰고 `L("…")`로 감싸요. 한국어가 아닌 macOS에서는 `Resources/en.lproj/Localizable.strings`의 영어가 보여요. 감싸지 않은 한국어나 영어가 빠진 문구가 있으면 `L10nCoverageTests`가 실패해요.
+
+개발용 옵션: `EDGELINK_SNAPSHOT=<폴더>`(모든 화면을 PNG로 저장), `EDGELINK_SHOW_DIALOG=<이름>`(확인 창을 실제 창으로 띄우기), `EDGELINK_UPDATE_FEED=<주소>`(업데이트 확인 주소 바꾸기), `EDGELINK_LANG=en|ko`(화면 언어 고정).
 
 설계는 [docs/DESIGN.md](docs/DESIGN.md), 진행 기록은 [docs/DEVLOG.md](docs/DEVLOG.md)에 있어요. 버그 제보와 아이디어는 [Issues](https://github.com/ai-creator-zom/EdgeLink/issues)에 남겨 주세요.
 

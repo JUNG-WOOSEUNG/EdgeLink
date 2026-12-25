@@ -1,0 +1,5 @@
+flowchart LR
+    Mac(["Controlling Mac"]) -->|"push past the edge<br/>⌃⌥⌘Space"| Phone(["Controlling iPhone"])
+    Phone -->|"push past the opposite edge<br/>⌃⌥⌘Space"| Mac
+    Phone -.->|"automatic return"| Safe["Safeguards<br/>password field focused<br/>screen lock · user switch<br/>Bluetooth disconnected<br/>helper not responding<br/>permission turned off<br/>display change · sleep"]
+    Safe -.->|"release all pressed keys"| Mac

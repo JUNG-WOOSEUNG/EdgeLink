@@ -143,7 +143,8 @@ enum Josa {
             return (v - 0xAC00) % 28 != 0
         }
         let lower = String(last).lowercased()
-        let word = word.lowercased()
+        // 끝의 따옴표·기호는 떼고 본다 ("‘지민의 iPhone’" → "…iphone")
+        let word = String(String(word.lowercased().reversed().drop { !$0.isLetter && !$0.isNumber }).reversed())
         // 흔한 영어 낱말 끝 (Phone, Pad, Mac, Air, Pro …)
         for (suffix, batchim) in [("phone", true), ("pad", true), ("mac", true), ("book", true), ("air", false),
                                   ("pro", false), ("max", false), ("mini", false), ("plus", false), ("space", false)]
@@ -151,10 +152,10 @@ enum Josa {
         return ["l", "m", "n", "r", "0", "1", "3", "6", "7", "8"].contains(lower)
     }
 
-    /// 이/가
-    static func iGa(_ word: String) -> String { hasBatchim(word) ? "이" : "가" }
-    /// 과/와
-    static func gwaWa(_ word: String) -> String { hasBatchim(word) ? "과" : "와" }
+    /// 낱말 + 이/가. 영어 화면에서는 낱말만.
+    static func subject(_ word: String) -> String { Lang.isKorean ? word + (hasBatchim(word) ? "이" : "가") : word } // l10n:ignore (한국어 조사)
+    /// 낱말 + 과/와. 영어 화면에서는 낱말만.
+    static func with(_ word: String) -> String { Lang.isKorean ? word + (hasBatchim(word) ? "과" : "와") : word } // l10n:ignore (한국어 조사)
 }
 
 extension String {
@@ -243,26 +244,26 @@ struct ConnectionRequestView: View {
                         .frame(width: 22, height: 22))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("‘\(name)’\(Josa.iGa(name)) 연결하려고 해요").font(Typo.font(16, .bold))
+                    Text(L("\(Josa.subject("‘\(name)’")) 연결하려고 해요")).font(Typo.font(16, .bold))
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: Space.xs) {
-                        Text("기본 기기가 아니에요").font(Typo.secondary).foregroundStyle(Color.textSecondary)
+                        Text(L("기본 기기가 아니에요")).font(Typo.secondary).foregroundStyle(Color.textSecondary)
                         // 허용한 뒤 어떻게 되는지는 궁금할 때만
-                        InfoTip("허용하면 이 기기가 새 기본 기기가 돼요. 이전 기본 기기는 목록에 그대로 남아요.")
+                        InfoTip(L("허용하면 이 기기가 새 기본 기기가 돼요. 이전 기본 기기는 목록에 그대로 남아요."))
                     }
                 }
                 .accessibilityElement(children: .combine)
             }
-            (Text("허용하면 ")
-                + Text("키보드·트랙패드 입력이 \("이 기기로 가요.".nonBreaking)").font(Typo.font(13, .bold))
+            (Text(L("허용하면 "))
+                + Text(L("키보드·트랙패드 입력이 \(L("이 기기로 가요.").nonBreaking)")).font(Typo.font(13, .bold))
                 // 두 번째 문장은 한 덩어리로 넘겨 끝에 한두 낱말만 남지 않게
-                + Text(" " + "모르는 기기라면 거절하세요.".nonBreaking))
+                + Text(" " + L("모르는 기기라면 거절하세요.").nonBreaking))
                 .font(Typo.body).lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
-            DialogButtonRow(note: "\(remaining)초 뒤 자동으로 거절해요") {
-                Button("거절") { deny(timedOut: false) }
+            DialogButtonRow(note: L("\(remaining)초 뒤 자동으로 거절해요")) {
+                Button(L("거절")) { deny(timedOut: false) }
                     .buttonStyle(DialogButtonStyle(kind: .plain))
-                Button("허용") { allow() }
+                Button(L("허용")) { allow() }
                     .buttonStyle(DialogButtonStyle(kind: .primary))
             }
         }
@@ -283,7 +284,7 @@ struct ConnectionRequestView: View {
     private func allow() {
         guard !answered else { return }
         answered = true
-        HIDLog.info("연결 요청 허용: \(address)")
+        HIDLog.info(L("연결 요청 허용: \(address)"))
         model.acceptConnectionRequest(address: address, name: name)
         handle.close()
     }
@@ -291,8 +292,8 @@ struct ConnectionRequestView: View {
     private func deny(timedOut: Bool, closeWindow: Bool = true) {
         guard !answered else { return }
         answered = true
-        HIDLog.info(timedOut ? "연결 요청 30초 지나 거절: \(address)" : "연결 요청 거절: \(address)")
-        model.showToast("‘\(name)’의 연결을 거절했어요")
+        HIDLog.info(timedOut ? L("연결 요청 30초 지나 거절: \(address)") : L("연결 요청 거절: \(address)"))
+        model.showToast(L("‘\(name)’의 연결을 거절했어요"))
         if closeWindow { handle.close() }
     }
 }
@@ -312,37 +313,37 @@ struct ClipboardConfirmView: View {
         DialogFrame {
             VStack(alignment: .leading, spacing: Space.s) {
                 // 왜 영어여야 하는지는 ⓘ로. 화면에는 할 일만 남긴다.
-                DialogTitle("아이폰 입력이 영어인지 확인하세요",
-                            info: "클립보드 보내기는 글자를 하나씩 타이핑해요. 아이폰 입력이 한국어면 영문이 한글 자모로 입력돼요.")
-                Text("아이폰 키보드를 영어로 바꾼 뒤 보내세요.")
+                DialogTitle(L("아이폰 입력이 영어인지 확인하세요"),
+                            info: L("클립보드 보내기는 글자를 하나씩 타이핑해요. 아이폰 입력이 한국어면 영문이 한글 자모로 입력돼요."))
+                Text(L("아이폰 키보드를 영어로 바꾼 뒤 보내세요."))
                     .font(Typo.body).lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
             }
             DialogBox {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    countRow("보낼 글자", "\(sendable)자", color: .textPrimary)
-                    countRow("보내지 않는 글자 (한글 등)", "\(skipped)자", color: skipped > 0 ? .warningStrong : .textPrimary)
+                    countRow(L("보낼 글자"), L("\(sendable)자"), color: .textPrimary)
+                    countRow(L("보내지 않는 글자 (한글 등)"), L("\(skipped)자"), color: skipped > 0 ? .warningStrong : .textPrimary)
                     ClipboardPreview.styled(preview)
                         .font(.system(size: 12, design: .monospaced))
                         .lineLimit(1).truncationMode(.tail)
                         .padding(.top, Space.xs)
-                        .accessibilityLabel("미리보기: \(preview)")
+                        .accessibilityLabel(L("미리보기: \(preview)"))
                     if skipped > 0 {
-                        Text("회색 글자는 보내지 않아요").font(Typo.caption).foregroundStyle(Color.textSecondary)
+                        Text(L("회색 글자는 보내지 않아요")).font(Typo.caption).foregroundStyle(Color.textSecondary)
                     }
                 }
             }
             HStack(spacing: Space.xs) {
-                Toggle(isOn: $dontAsk) { Text("다시 묻지 않기").font(Typo.body) }
+                Toggle(isOn: $dontAsk) { Text(L("다시 묻지 않기")).font(Typo.body) }
                     .toggleStyle(BoxCheckboxStyle())
                     .fixedSize()
                 // 빠지는 글자가 있으면 이 설정과 상관없이 다시 묻는다 (requestClipboardSend)
-                InfoTip("보내지 않는 글자가 있을 때는 이 설정과 상관없이 다시 물어요.")
+                InfoTip(L("보내지 않는 글자가 있을 때는 이 설정과 상관없이 다시 물어요."))
             }
-            DialogButtonRow(note: sendable == 0 ? "보낼 수 있는 영문·숫자·기호가 없어요" : nil) {
-                Button("취소") { handle.close() }
+            DialogButtonRow(note: sendable == 0 ? L("보낼 수 있는 영문·숫자·기호가 없어요") : nil) {
+                Button(L("취소")) { handle.close() }
                     .buttonStyle(DialogButtonStyle(kind: .plain))
-                Button("보내기") {
+                Button(L("보내기")) {
                     handle.close()
                     model.confirmClipboardSend(dontAskAgain: dontAsk)
                 }
@@ -370,7 +371,7 @@ struct ClipboardConfirmView: View {
 
 /// 클립보드 미리보기: 앞부분만, 줄바꿈은 한 줄로, 비밀번호처럼 보이는 부분은 가린다.
 enum ClipboardPreview {
-    static let masked = "[가려짐]"
+    static let masked = L("[가려짐]")
 
     /// 보낼 글자는 진하게, 빠지는 글자(한글 등)는 흐리게, 가린 곳은 보조 색으로
     static func styled(_ preview: String) -> Text {
@@ -404,8 +405,8 @@ enum ClipboardPreview {
         s = s.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
         // pw: xxx, password=xxx, 비밀번호 xxx
         s = s.replacingOccurrences(of: #"(?i)\b(pw|pwd|pass|passwd|password|pin|token|secret|key)\s*([:=])\s*\S+"#,
-                                   with: "$1$2 [가려짐]", options: .regularExpression)
-        s = s.replacingOccurrences(of: #"(비밀번호|암호|비번)\s*[:=]?\s*\S+"#, with: "$1 [가려짐]", options: .regularExpression)
+                                   with: "$1$2 " + masked, options: .regularExpression)
+        s = s.replacingOccurrences(of: #"(비밀번호|암호|비번)\s*[:=]?\s*\S+"#, with: "$1 " + masked, options: .regularExpression) // l10n:ignore (클립보드 속 한국어 낱말 찾기)
         // 대문자·소문자·숫자·특수 기호(!@#$ 등)가 모두 섞인 8자 넘는 덩어리
         let special = Set("!@#$%^&*?+=~<>|;")
         let words = s.split(separator: " ", omittingEmptySubsequences: false).map { w -> String in
@@ -413,7 +414,7 @@ enum ClipboardPreview {
             guard w.count >= 8 else { return w }
             let upper = w.contains { $0.isUppercase }, lower = w.contains { $0.isLowercase }
             let digit = w.contains { $0.isNumber }, symbol = w.contains { special.contains($0) }
-            return (upper && lower && digit && symbol) ? "[가려짐]" : w
+            return (upper && lower && digit && symbol) ? masked : w
         }
         s = words.joined(separator: " ")
         return s.count > limit ? String(s.prefix(limit)) + "…" : s
@@ -435,13 +436,13 @@ struct ShortcutConflictView: View {
             DialogStatus(systemImage: "exclamationmark.triangle", color: .warningStrong, title: title, message: message)
             // 주 버튼(다른 조합 고르기)은 맨 오른쪽, 되돌리기 어려운 "그래도 쓰기"는 그 왼쪽
             DialogButtonRow {
-                Button("그래도 쓰기") { useAnyway() }
+                Button(L("그래도 쓰기")) { useAnyway() }
                     .buttonStyle(DialogButtonStyle(kind: .plain))
-                    .accessibilityHint("\(hotkey.display)를 저장해요")
-                Button("다른 조합 고르기") { handle.close() }
+                    .accessibilityHint(L("\(hotkey.display)를 저장해요"))
+                Button(L("다른 조합 고르기")) { handle.close() }
                     .buttonStyle(DialogButtonStyle(kind: .primary))
                     .keyboardShortcut(.defaultAction)
-                    .accessibilityHint("저장하지 않고 닫아요. 단축키를 다시 기록하세요.")
+                    .accessibilityHint(L("저장하지 않고 닫아요. 단축키를 다시 기록하세요."))
             }
         }
     }
@@ -449,11 +450,11 @@ struct ShortcutConflictView: View {
     /// "방금 기록한 ⌃⌥Space가 입력 소스 전환과 겹쳐요"
     private var title: String {
         let key = hotkey.display
-        return "방금 기록한 \(key)\(Josa.iGa(key)) \(conflictsWith.nonBreaking)\(Josa.gwaWa(conflictsWith)) 겹쳐요"
+        return L("방금 기록한 \(Josa.subject(key)) \(Josa.with(conflictsWith.nonBreaking)) 겹쳐요")
     }
 
     private var message: String {
-        "이대로 쓰면 Mac에서 \(conflictsWith.nonBreaking)\(Josa.iGa(conflictsWith)) 안 될 수 있어요.\(voiceOverNote)"
+        L("이대로 쓰면 Mac에서 \(Josa.subject(conflictsWith.nonBreaking)) 안 될 수 있어요.\(voiceOverNote)")
     }
 
     private func useAnyway() {
@@ -464,7 +465,7 @@ struct ShortcutConflictView: View {
     private var voiceOverNote: String {
         let onlyCtrlOpt = hotkey.modifiers & Hotkey.all == Hotkey.control | Hotkey.option
         // 따로 한 줄로 (문장 중간에서 줄이 갈리지 않게)
-        return onlyCtrlOpt ? "\nVoiceOver를 쓰고 있다면 ⌃⌥만 쓰는 조합도 피해 주세요." : ""
+        return onlyCtrlOpt ? "\n" + L("VoiceOver를 쓰고 있다면 ⌃⌥만 쓰는 조합도 피해 주세요.") : ""
     }
 }
 
@@ -477,32 +478,32 @@ struct ResetPairingView: View {
 
     var body: some View {
         DialogFrame {
-            DialogTitle("페어링을 초기화할까요?")
+            DialogTitle(L("페어링을 초기화할까요?"))
             // 이름표 열을 맞춰 두 줄로 넘어가도 내용끼리 시작선이 같게
             VStack(alignment: .leading, spacing: Space.s) {
-                summaryRow("지워지는 것",
-                           "기본 기기(\((settings.lastDeviceName ?? "없음").nonBreaking)), \("기기별 모델·방향".nonBreaking)")
-                summaryRow("남는 것", "단축키, 배치, 돌아오는 위치 등 \("다른 설정".nonBreaking)")
+                summaryRow(L("지워지는 것"),
+                           L("기본 기기(\((settings.lastDeviceName ?? L("없음")).nonBreaking)), \(L("기기별 모델·방향").nonBreaking)"))
+                summaryRow(L("남는 것"), L("단축키, 배치, 돌아오는 위치 등 \(L("다른 설정").nonBreaking)"))
             }
             DialogBox {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    Text("초기화한 뒤 해야 할 일").font(Typo.font(12, .bold))
-                    Text("1. Mac: 시스템 설정 › Bluetooth에서 아이폰 옆 ⓘ › 이 기기 지우기")
-                    Text("2. 아이폰: 설정 › Bluetooth에서 이 Mac 옆 ⓘ › 이 기기 지우기")
-                    Text("3. EdgeLink에서 다시 페어링하기")
+                    Text(L("초기화한 뒤 해야 할 일")).font(Typo.font(12, .bold))
+                    Text(L("1. Mac: 시스템 설정 › Bluetooth에서 아이폰 옆 ⓘ › 이 기기 지우기"))
+                    Text(L("2. 아이폰: 설정 › Bluetooth에서 이 Mac 옆 ⓘ › 이 기기 지우기"))
+                    Text(L("3. EdgeLink에서 다시 페어링하기"))
                 }
                 .font(Typo.secondary).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
             }
             DialogButtonRow {
-                Button("취소") { handle.close() }
+                Button(L("취소")) { handle.close() }
                     .buttonStyle(DialogButtonStyle(kind: .plain))
-                Button("초기화") {
+                Button(L("초기화")) {
                     handle.close()
                     model.resetPairing()
                 }
                 .buttonStyle(DialogButtonStyle(kind: .danger))
-                .accessibilityHint("기본 기기와 페어링 기록을 지워요")
+                .accessibilityHint(L("기본 기기와 페어링 기록을 지워요"))
             }
         }
     }
@@ -531,8 +532,8 @@ struct UpdateView: View {
             switch updater.state {
             case let .available(release):
                 VStack(alignment: .leading, spacing: Space.s) {
-                    DialogTitle("새 버전 \(release.version)\(Josa.iGa(release.version)) 나왔어요")
-                    Text("지금 버전은 \(Updater.currentVersion)이에요. 설치하면 EdgeLink가 잠깐 꺼졌다 다시 켜져요.")
+                    DialogTitle(L("새 버전 \(Josa.subject(release.version)) 나왔어요"))
+                    Text(L("지금 버전은 \(Updater.currentVersion)이에요. 설치하면 EdgeLink가 잠깐 꺼졌다 다시 켜져요."))
                         .font(Typo.body).foregroundStyle(Color.textSecondary).lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -540,45 +541,45 @@ struct UpdateView: View {
                 HStack(spacing: Space.s) {
                     // 창 밖으로 나가는 보조 동작은 왼쪽 끝에 따로
                     if let page = release.pageURL {
-                        Button("자세히") { NSWorkspace.shared.open(page) }
+                        Button(L("자세히")) { NSWorkspace.shared.open(page) }
                             .buttonStyle(DialogButtonStyle(kind: .plain))
                     }
                     Spacer(minLength: 0)
-                    Button("나중에") { handle.close() }
+                    Button(L("나중에")) { handle.close() }
                         .buttonStyle(DialogButtonStyle(kind: .plain))
-                    Button("업데이트") { updater.install() }
+                    Button(L("업데이트")) { updater.install() }
                         .buttonStyle(DialogButtonStyle(kind: .primary))
                         .keyboardShortcut(.defaultAction)
                 }
                 .padding(.top, Space.xs)
             case let .downloading(progress):
-                DialogTitle("내려받는 중…")
+                DialogTitle(L("내려받는 중…"))
                 ProgressView(value: progress).tint(Color.brandFill)
                 DialogButtonRow {
-                    Button("취소") { updater.cancelDownload() }
+                    Button(L("취소")) { updater.cancelDownload() }
                         .buttonStyle(DialogButtonStyle(kind: .plain))
                 }
             case .installing:
                 VStack(alignment: .leading, spacing: Space.s) {
-                    DialogTitle("설치하는 중…")
-                    Text("서명을 확인한 뒤 다시 켜요.").font(Typo.secondary).foregroundStyle(Color.textSecondary)
+                    DialogTitle(L("설치하는 중…"))
+                    Text(L("서명을 확인한 뒤 다시 켜요.")).font(Typo.secondary).foregroundStyle(Color.textSecondary)
                 }
                 ProgressView().progressViewStyle(.linear).tint(Color.brandFill)
             case let .failed(message):
                 VStack(alignment: .leading, spacing: Space.s) {
-                    DialogTitle("업데이트하지 못했어요")
+                    DialogTitle(L("업데이트하지 못했어요"))
                     Text(message).font(Typo.body).foregroundStyle(Color.textSecondary).lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 DialogButtonRow {
-                    Button("닫기") { handle.close() }
+                    Button(L("닫기")) { handle.close() }
                         .buttonStyle(DialogButtonStyle(kind: .primary))
                         .keyboardShortcut(.defaultAction)
                 }
             default:
-                DialogTitle("최신 버전이에요")
+                DialogTitle(L("최신 버전이에요"))
                 DialogButtonRow {
-                    Button("닫기") { handle.close() }
+                    Button(L("닫기")) { handle.close() }
                         .buttonStyle(DialogButtonStyle(kind: .primary))
                         .keyboardShortcut(.defaultAction)
                 }
@@ -629,8 +630,8 @@ struct SupportQRView: View {
     var body: some View {
         DialogFrame(width: 360) {
             VStack(alignment: .leading, spacing: Space.s) {
-                DialogTitle("휴대폰으로 스캔해 주세요")
-                Text("휴대폰 카메라로 QR을 비추면 카카오페이 송금 화면이 열려요. 금액은 그 화면에서 정해요.")
+                DialogTitle(L("휴대폰으로 스캔해 주세요"))
+                Text(L("휴대폰 카메라로 QR을 비추면 카카오페이 송금 화면이 열려요. 금액은 그 화면에서 정해요."))
                     .font(Typo.body).foregroundStyle(Color.textSecondary).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -644,10 +645,10 @@ struct SupportQRView: View {
                     .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.line, lineWidth: 1))
                     .frame(maxWidth: .infinity)
-                    .accessibilityLabel("카카오페이 송금 QR 코드")
+                    .accessibilityLabel(L("카카오페이 송금 QR 코드"))
             }
             DialogButtonRow {
-                Button("닫기") { handle.close() }
+                Button(L("닫기")) { handle.close() }
                     .buttonStyle(DialogButtonStyle(kind: .primary))
                     .keyboardShortcut(.defaultAction)
             }

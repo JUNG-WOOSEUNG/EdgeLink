@@ -69,7 +69,7 @@ final class DeviceDirectory: NSObject, ObservableObject {
     static func item(for d: IOBluetoothDevice) -> Item? {
         let cod = d.classOfDevice
         let major = (cod >> 8) & 0x1F
-        let name = d.name ?? d.addressString ?? "이름 없는 기기"
+        let name = d.name ?? d.addressString ?? L("이름 없는 기기")
         let lower = name.lowercased()
         let kind: Item.Kind
         if lower.contains("ipad") || major == 1 && ((cod >> 2) & 0x3F) == 7 {
@@ -117,7 +117,7 @@ final class Pairer: NSObject, IOBluetoothDevicePairDelegate {
         let p = IOBluetoothDevicePair(device: d)
         p?.delegate = self
         pair = p
-        HIDLog.info("페어링 시작")
+        HIDLog.info(L("페어링 시작"))
         return p?.start() ?? kIOReturnError
     }
 
@@ -132,27 +132,27 @@ final class Pairer: NSObject, IOBluetoothDevicePairDelegate {
     }
 
     func devicePairingStarted(_ sender: Any!) {
-        HIDLog.info("페어링: 연결됨, 인증 시작")
+        HIDLog.info(L("페어링: 연결됨, 인증 시작"))
     }
 
     func devicePairingConnecting(_ sender: Any!) {
-        HIDLog.info("페어링: 기기에 연결하는 중")
+        HIDLog.info(L("페어링: 기기에 연결하는 중"))
     }
 
     func devicePairingUserConfirmationRequest(_ sender: Any!, numericValue: BluetoothNumericValue) {
-        HIDLog.info("페어링: 번호 확인 요청 받음 (Mac 쪽은 자동으로 확인)")
+        HIDLog.info(L("페어링: 번호 확인 요청 받음 (Mac 쪽은 자동으로 확인)"))
         onCode?(Int(numericValue))
         // 번호 확인은 아이폰 쪽에서 한다
         pair?.replyUserConfirmation(true)
     }
 
     func devicePairingUserPasskeyNotification(_ sender: Any!, passkey: BluetoothPasskey) {
-        HIDLog.info("페어링: 패스키 알림 받음")
+        HIDLog.info(L("페어링: 패스키 알림 받음"))
         onCode?(Int(passkey))
     }
 
     func devicePairingFinished(_ sender: Any!, error: IOReturn) {
-        HIDLog.info("페어링 끝: \(BluetoothHID.describe(error))")
+        HIDLog.info(L("페어링 끝: \(BluetoothHID.describe(error))"))
         let p = pair
         pair = nil
         DispatchQueue.main.async { _ = p }

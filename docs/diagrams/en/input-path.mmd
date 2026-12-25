@@ -1,0 +1,12 @@
+sequenceDiagram
+    autonumber
+    participant K as Keyboard · Trackpad
+    participant A as EdgeLink.app
+    participant H as edgelink-hid
+    participant P as iPhone
+    K->>A: Key · move · scroll events
+    Note over A: While controlling iPhone, swallow events<br/>and convert to HID reports
+    A->>H: Report message (length · type · payload)
+    H->>P: Write immediately on L2CAP interrupt channel (0x13)
+    P-->>H: Keyboard LEDs (Caps Lock, etc.)
+    H-->>A: State · heartbeat · logs

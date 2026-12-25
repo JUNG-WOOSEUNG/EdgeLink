@@ -1,4 +1,6 @@
 import AppKit
+import EdgeLinkCore
+import IOKit
 import SwiftUI
 
 /// 개발용: 화면을 창 없이 PNG로 그린다. 화면 녹화 권한이 필요 없다.
@@ -22,8 +24,14 @@ enum Snapshot {
         return d
     }()
 
+    /// 화면 이름은 macOS 언어로 오므로, 영어로 찍을 때는 한국어 내장 화면 이름을 영어 macOS 이름으로 바꾼다 (캡처에서만)
+    static func displayName(_ name: String) -> String {
+        guard directory != nil, !Lang.isKorean, name == "내장 Retina 디스플레이" else { return name }  // l10n:ignore (macOS가 주는 이름)
+        return "Built-in Retina Display"
+    }
+
     /// 캡처에 보이는 페어링 기기 (실제 페어링 목록 대신)
-    static let sampleDevice = DeviceDirectory.Item(address: "00-11-22-33-44-55", name: "지민의 iPhone 16 Pro", paired: true, kind: .phone)
+    static let sampleDevice = DeviceDirectory.Item(address: "00-11-22-33-44-55", name: L("지민의 iPhone 16 Pro"), paired: true, kind: .phone)
 
     static func run(model: AppModel) {
         guard let dir = directory else { return }
@@ -50,7 +58,7 @@ enum Snapshot {
                size: NSSize(width: 720, height: 560), appearance: appearance,
                to: dir.appendingPathComponent("onboarding-3-pairing\(suffix).png"))
         // 같은 Apple 계정이라 "페어링됨"인데 아이폰이 키보드 연결을 거절할 때
-        model.debugSetConnection(.failed(message: "제어 채널(0x11) 실패: 일반 오류"), address: sampleDevice.address, keyboardPairing: true)
+        model.debugSetConnection(.failed(message: L("\(L("제어 채널(0x11)")) 실패: \(BluetoothHID.describe(kIOReturnError))")), address: sampleDevice.address, keyboardPairing: true)
         render(OnboardingView().environmentObject(model).environmentObject(model.settings)
                 .environmentObject(model.permissions).environmentObject(model.devices).frame(height: 560),
                size: NSSize(width: 720, height: 560), appearance: appearance,

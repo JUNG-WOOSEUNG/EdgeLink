@@ -40,7 +40,7 @@ final class HelperServer: NSObject, BluetoothHIDDelegate {
             self.emit(.heartbeat)
         }
         let t = Thread { [weak self] in self?.readLoop() }
-        t.name = "EdgeLink 도우미 명령 읽기"
+        t.name = "EdgeLink 도우미 명령 읽기"  // l10n:ignore (스레드 이름, 화면에 안 보임)
         t.qualityOfService = .userInteractive
         t.start()
     }
@@ -68,9 +68,9 @@ final class HelperServer: NSObject, BluetoothHIDDelegate {
             if n < 0, errno == EINTR { continue }
             guard n > 0 else { break }
             for body in decoder.append(Array(buf[0..<n])) {
-                if let cmd = HelperCommand.decode(body) { handle(cmd) } else { HIDLog.warn("모르는 명령을 받았어요") }
+                if let cmd = HelperCommand.decode(body) { handle(cmd) } else { HIDLog.warn(L("모르는 명령을 받았어요")) }
             }
-            if decoder.broken { HIDLog.error("앱이 보낸 메시지가 깨졌어요"); break }
+            if decoder.broken { HIDLog.error(L("앱이 보낸 메시지가 깨졌어요")); break }
         }
         finish()
     }

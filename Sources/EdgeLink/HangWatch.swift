@@ -10,7 +10,7 @@ final class HangWatch {
 
     func start() {
         let t = Thread { [weak self] in self?.loop() }
-        t.name = "EdgeLink 멈춤 감시"
+        t.name = "EdgeLink 멈춤 감시"  // l10n:ignore (스레드 이름, 화면에 안 보임)
         t.qualityOfService = .utility
         t.start()
     }
@@ -29,7 +29,7 @@ final class HangWatch {
                 if !sampled, ms > 1000 { sampled = true; sampleNow() }
             }
             let ms = Double(DispatchTime.now().uptimeNanoseconds - sent.uptimeNanoseconds) / 1e6
-            HIDLog.warn(String(format: "메인 스레드 멈춤 %.0fms%@", ms, sampled ? " (스택 저장함)" : ""))
+            HIDLog.warn(sampled ? L("메인 스레드 멈춤 \(String(format: "%.0f", ms))ms (스택 저장함)") : L("메인 스레드 멈춤 \(String(format: "%.0f", ms))ms"))
         }
     }
 

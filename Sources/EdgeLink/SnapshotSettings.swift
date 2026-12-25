@@ -1,4 +1,5 @@
 import AppKit
+import EdgeLinkCore
 import SwiftUI
 
 /// 개발용 캡처: 설정 창 5개 탭, 빈 상태, 단축키 기록 중·겹침.
@@ -40,7 +41,7 @@ extension Snapshot {
         let attempt = Hotkey(keyCode: 0x09, modifiers: Hotkey.ctrlOptCmd)
         save(settingsView(.input, content: AnyView(InputTab(previewPhases: [
             .toggleRemote: .recording(held: 0),
-            .toggleEdge: .rejected(attempt: attempt, message: "‘클립보드 보내기’에서 이미 쓰는 조합이에요"),
+            .toggleEdge: .rejected(attempt: attempt, message: L("‘\(HotkeyAction.sendClipboard.label)’에서 이미 쓰는 조합이에요")),
         ]))), "settings-input-recording")
 
         // 연결 안 됨: 보정 도우미가 흐려지고 이유가 보인다

@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import CoreBluetooth
+import EdgeLinkCore
 import Foundation
 
 /// 필수 권한 3가지: 블루투스, 손쉬운 사용, 입력 모니터링. 1초마다 확인한다.
@@ -11,9 +12,9 @@ final class Permissions: NSObject, ObservableObject {
 
         var title: String {
             switch self {
-            case .bluetooth: return "블루투스"
-            case .accessibility: return "손쉬운 사용"
-            case .inputMonitoring: return "입력 모니터링"
+            case .bluetooth: return L("블루투스")
+            case .accessibility: return L("손쉬운 사용")
+            case .inputMonitoring: return L("입력 모니터링")
             }
         }
 
@@ -23,9 +24,9 @@ final class Permissions: NSObject, ObservableObject {
         /// 화면 문구 (설계 문서 › macOS 권한 설계)
         var why: String {
             switch self {
-            case .bluetooth: return "Mac이 아이폰에 키보드·마우스로 보이게 해요"
-            case .accessibility: return "아이폰 조작 중엔 입력이 Mac에 가지 않도록 막아요"
-            case .inputMonitoring: return "키보드 입력을 읽어서 아이폰으로 보내요"
+            case .bluetooth: return L("Mac이 아이폰에 키보드·마우스로 보이게 해요")
+            case .accessibility: return L("아이폰 조작 중엔 입력이 Mac에 가지 않도록 막아요")
+            case .inputMonitoring: return L("키보드 입력을 읽어서 아이폰으로 보내요")
             }
         }
 
@@ -166,18 +167,18 @@ final class Permissions: NSObject, ObservableObject {
     /// 관리자에게 보낼 내용 (캔버스 2-4 회사 정책)
     static var adminRequestText: String {
         let bundleID = Bundle.main.bundleIdentifier ?? "com.edgelink.EdgeLink"
-        return """
-        EdgeLink 사용을 위해 아래 권한 허용을 요청드려요.
-
-        앱 이름: EdgeLink
-        번들 ID: \(bundleID)
-        필요한 권한:
-        - 블루투스: Mac이 아이폰에 키보드·마우스로 보이게 해요
-        - 손쉬운 사용: 아이폰 조작 중엔 입력이 Mac에 가지 않도록 막아요
-        - 입력 모니터링: 키보드 입력을 읽어서 아이폰으로 보내요
-
-        입력 내용은 저장하거나 인터넷으로 보내지 않아요.
-        """
+        // 권한 줄은 화면 문구(title·why)를 그대로 쓴다
+        let lines = [
+            L("EdgeLink 사용을 위해 아래 권한 허용을 요청드려요."),
+            "",
+            L("앱 이름: EdgeLink"),
+            L("번들 ID: \(bundleID)"),
+            L("필요한 권한:"),
+        ] + Kind.allCases.map { "- \($0.title): \($0.why)" } + [
+            "",
+            L("입력 내용은 저장하거나 인터넷으로 보내지 않아요."),
+        ]
+        return lines.joined(separator: "\n")
     }
 }
 

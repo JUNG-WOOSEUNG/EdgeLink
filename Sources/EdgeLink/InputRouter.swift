@@ -67,7 +67,7 @@ final class InputRouter {
         lock.unlock()
 
         let thread = Thread { [weak self] in self?.runTapThread() }
-        thread.name = "EdgeLink 입력 감시"
+        thread.name = "EdgeLink 입력 감시"  // l10n:ignore (스레드 이름, 화면에 안 보임)
         thread.qualityOfService = .userInteractive
         thread.start()
     }
@@ -95,7 +95,7 @@ final class InputRouter {
             if let source { CFRunLoopRemoveSource(runLoop, source, .commonModes) }
             CFRunLoopStop(runLoop)
         }
-        if tap != nil { HIDLog.info("입력 감시 멈춤") }
+        if tap != nil { HIDLog.info(L("입력 감시 멈춤")) }
         // 앞에서 보낸 빈 리포트가 실제로 나가도록 전송 큐를 한 번 기다린다 (종료 직전 연결을 끊기 전에)
         model.hid.flushWrites()
     }
@@ -107,7 +107,7 @@ final class InputRouter {
         guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
                                           eventsOfInterest: mask, callback: routerTapCallback, userInfo: me) else {
             lock.lock(); st.starting = false; lock.unlock()
-            DispatchQueue.main.async { HIDLog.error("입력 감시를 시작하지 못했어요 (손쉬운 사용·입력 모니터링 권한 확인)") }
+            DispatchQueue.main.async { HIDLog.error(L("입력 감시를 시작하지 못했어요 (손쉬운 사용·입력 모니터링 권한 확인)")) }
             return
         }
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -125,7 +125,7 @@ final class InputRouter {
         }
         st.tap = tap; st.tapSource = source; st.tapRunLoop = runLoop
         lock.unlock()
-        DispatchQueue.main.async { HIDLog.info("입력 감시 시작") }
+        DispatchQueue.main.async { HIDLog.info(L("입력 감시 시작")) }
         CFRunLoopRun()
     }
 
@@ -170,12 +170,12 @@ final class InputRouter {
     private func beginEnterLocked(_ reason: EnterReason, macAlong: Double?) -> String? {
         guard st.mode == .mac else { return nil }
         let c = st.config
-        guard st.tap != nil else { return "권한이 꺼져 있어서 넘어갈 수 없어요" }
-        guard c.connected else { return "아이폰이 연결되지 않았어요" }
-        guard c.mayEnter else { return "처음 설정을 마치면 넘어갈 수 있어요. 메뉴 막대 아이콘에서 이어서 하세요." }
-        guard let p = c.placement else { return "아이폰을 놓을 가장자리가 없어요" }
+        guard st.tap != nil else { return L("권한이 꺼져 있어서 넘어갈 수 없어요") }
+        guard c.connected else { return L("아이폰이 연결되지 않았어요") }
+        guard c.mayEnter else { return L("처음 설정을 마치면 넘어갈 수 있어요. 메뉴 막대 아이콘에서 이어서 하세요.") }
+        guard let p = c.placement else { return L("아이폰을 놓을 가장자리가 없어요") }
         // 비밀번호 입력 중이면 넘어가지 않는다 (넘어가기 직전 확인)
-        guard !IsSecureEventInputEnabled() else { return "Mac에서 비밀번호를 입력 중이라 넘어갈 수 없어요" }
+        guard !IsSecureEventInputEnabled() else { return L("Mac에서 비밀번호를 입력 중이라 넘어갈 수 없어요") }
 
         let surface = c.surface(p)
         let along = macAlong ?? (p.glow.passage.start + p.glow.passage.end) / 2
@@ -264,18 +264,18 @@ final class InputRouter {
         if latencyActivity == nil {
             latencyActivity = ProcessInfo.processInfo.beginActivity(
                 options: [.userInitiated, .latencyCritical, .idleSystemSleepDisabled],
-                reason: "아이폰 조작 중 입력 전달")
+                reason: "아이폰 조작 중 입력 전달")  // l10n:ignore (시스템에 넘기는 활동 이유, 화면에 안 보임)
         }
         model.settings.remoteActive = true
         model.controlMode = calibrating ? .calibrating : .phone
         startWatchdog()
         guard !calibrating else {
-            HIDLog.info("보정 시작")
+            HIDLog.info(L("보정 시작"))
             return
         }
         if glass { glow.enter(along: along, at: placement.glow) }
         playSound(entering: true)
-        HIDLog.info("아이폰 조작 시작 (\(reason.logLabel))")
+        HIDLog.info(L("아이폰 조작 시작 (\(reason.logLabel))"))
         switch reason {
         case .edge: practice.send(.enteredByEdge)
         case .hotkey: practice.send(.toggledByHotkey)
@@ -303,25 +303,25 @@ final class InputRouter {
             // 사용자가 멈춘 게 아니라 연결이 끊기거나 권한·화면이 바뀌어서 끝났으면 실패로 알린다
             if result == .cancelled {
                 switch info.reason {
-                case .disconnected: result = .failed(reason: "아이폰 연결이 끊겼어요")
-                case .permissionLost: result = .failed(reason: "권한이 꺼졌어요")
-                case .screensChanged: result = .failed(reason: "모니터 구성이 바뀌었어요")
-                case .transportStalled, .tapDisabled: result = .failed(reason: "연결이 잠깐 멈춰서 위치 맞추기를 중단했어요. 다시 해 주세요.")
-                case .screenLocked, .sleep: result = .failed(reason: "화면이 잠겨서 위치 맞추기를 중단했어요")
-                case .secureInput: result = .failed(reason: "비밀번호 입력이 시작돼서 위치 맞추기를 중단했어요")
+                case .disconnected: result = .failed(reason: L("아이폰 연결이 끊겼어요"))
+                case .permissionLost: result = .failed(reason: L("권한이 꺼졌어요"))
+                case .screensChanged: result = .failed(reason: L("모니터 구성이 바뀌었어요"))
+                case .transportStalled, .tapDisabled: result = .failed(reason: L("연결이 잠깐 멈춰서 위치 맞추기를 중단했어요. 다시 해 주세요."))
+                case .screenLocked, .sleep: result = .failed(reason: L("화면이 잠겨서 위치 맞추기를 중단했어요"))
+                case .secureInput: result = .failed(reason: L("비밀번호 입력이 시작돼서 위치 맞추기를 중단했어요"))
                 default: break
                 }
             }
             if case let .finished(raw) = result, raw < 0.2 {
-                result = .failed(reason: "커서를 끝까지 옮기지 않았어요")
+                result = .failed(reason: L("커서를 끝까지 옮기지 않았어요"))
             }
             if case let .finished(raw) = result {
                 let v = min(4.0, max(0.6, raw))  // 보정값 범위 0.6~4.0
                 result = .finished(unitsPerPoint: v)
                 model.settings.unitsPerPointValue = v
-                HIDLog.info(String(format: "보정 완료 (%.2f)", v))
+                HIDLog.info(L("보정 완료 (\(String(format: "%.2f", v)))"))
             } else {
-                HIDLog.info("보정 끝 (저장하지 않음)")
+                HIDLog.info(L("보정 끝 (저장하지 않음)"))
             }
             let update = calibrationUpdate
             calibrationUpdate = nil
@@ -337,7 +337,7 @@ final class InputRouter {
             glow.hide()
         }
         playSound(entering: false)
-        HIDLog.info("Mac 조작으로 돌아옴 (\(info.reason.logLabel))")
+        HIDLog.info(L("Mac 조작으로 돌아옴 (\(info.reason.logLabel))"))
         if let text = info.reason.toast { showToast(text, systemImage: "arrow.uturn.backward") }
         switch info.reason {
         case .edge: practice.send(.returnedByEdge)
@@ -387,7 +387,7 @@ final class InputRouter {
         CGDisplayShowCursor(CGMainDisplayID())
         model.hid.sendEmptyReports()
         model.settings.remoteActive = false
-        HIDLog.warn("지난 실행이 아이폰 조작 중에 끝나서 커서를 되돌렸어요")
+        HIDLog.warn(L("지난 실행이 아이폰 조작 중에 끝나서 커서를 되돌렸어요"))
     }
 
     /// SIGTERM·SIGINT: 커서를 되돌리고 빈 리포트를 보낸 뒤 정상 종료 절차로
@@ -397,7 +397,7 @@ final class InputRouter {
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
             source.setEventHandler { [weak self] in
                 guard let self else { exit(0) }
-                HIDLog.info("종료 신호를 받았어요")
+                HIDLog.info(L("종료 신호를 받았어요"))
                 self.returnToMac(.menu)
                 CGAssociateMouseAndMouseCursorPosition(1)
                 if self.cursorHidden { CGDisplayShowCursor(CGMainDisplayID()); self.cursorHidden = false }
@@ -464,7 +464,7 @@ final class InputRouter {
         lock.unlock()
         // 2초마다 움직임 진단 (움직였을 때만): Mac 쪽 이벤트 간격과 블루투스 전송 간격을 같이 남긴다
         if let moves, moves.count > 10, let send = model.hid.takeMotionDiagnostics() {
-            HIDLog.info("이동 진단 · Mac 이벤트 \(moves) | 전송 \(send.sends) | 쪼갬 최대 \(send.maxSplit) · 쓰기 최대 \(String(format: "%.1f", send.maxWriteMs))ms")
+            HIDLog.info(L("이동 진단 · Mac 이벤트 \(moves) | 전송 \(send.sends) | 쪼갬 최대 \(send.maxSplit) · 쓰기 최대 \(String(format: "%.1f", send.maxWriteMs))ms"))
         }
         guard remote else { return stopWatchdog() }
         if IsSecureEventInputEnabled() { return returnToMac(.secureInput) }
@@ -542,7 +542,7 @@ final class InputRouter {
             let remote = st.mode != .mac
             if remote { beginReturnLocked(.tapDisabled) }
             lock.unlock()
-            DispatchQueue.main.async { HIDLog.warn("입력 감시가 꺼져서 다시 켰어요") }
+            DispatchQueue.main.async { HIDLog.warn(L("입력 감시가 꺼져서 다시 켰어요")) }
             return Unmanaged.passUnretained(event)
         }
         lock.lock()
@@ -926,21 +926,21 @@ final class InputRouter {
     // MARK: - 보정 도우미
 
     func startCalibration(_ update: @escaping (CalibrationEvent) -> Void) {
-        guard model.isConnected else { return update(.failed(reason: "아이폰이 연결되지 않았어요")) }
+        guard model.isConnected else { return update(.failed(reason: L("아이폰이 연결되지 않았어요"))) }
         rebuildConfig()
         lock.lock()
         guard st.tap != nil else {
             lock.unlock()
-            return update(.failed(reason: "권한이 꺼져 있어서 쓸 수 없어요"))
+            return update(.failed(reason: L("권한이 꺼져 있어서 쓸 수 없어요")))
         }
         guard st.mode != .calibrating else {
             lock.unlock()
-            return update(.failed(reason: "이미 위치를 맞추는 중이에요"))
+            return update(.failed(reason: L("이미 위치를 맞추는 중이에요")))
         }
         let c = st.config
         guard let p = c.placement else {
             lock.unlock()
-            return update(.failed(reason: "아이폰을 놓을 가장자리가 없어요"))
+            return update(.failed(reason: L("아이폰을 놓을 가장자리가 없어요")))
         }
         calibrationUpdate = update
         let fromMac = st.mode == .mac
@@ -973,7 +973,7 @@ final class InputRouter {
         } else {
             model.controlMode = .calibrating
             glow.hide()
-            HIDLog.info("보정 시작")
+            HIDLog.info(L("보정 시작"))
         }
     }
 
@@ -1012,10 +1012,10 @@ final class InputRouter {
     /// 클립보드의 영문·숫자·기호를 12ms 간격으로 타이핑. 확인 창은 AppModel.requestClipboardSend가 띄운다.
     /// 내용은 로그에 남기지 않는다.
     func typeClipboard() {
-        guard model.settings.clipboardTypingAllowed else { return showToast("회사 정책으로 클립보드 보내기가 꺼져 있어요") }
-        guard model.isConnected else { return showToast("아이폰이 연결되지 않았어요") }
+        guard model.settings.clipboardTypingAllowed else { return showToast(L("회사 정책으로 클립보드 보내기가 꺼져 있어요")) }
+        guard model.isConnected else { return showToast(L("아이폰이 연결되지 않았어요")) }
         let plan = ClipboardTyping.plan(NSPasteboard.general.string(forType: .string) ?? "")
-        guard plan.sendable > 0 else { return showToast("보낼 수 있는 글자가 없어요") }
+        guard plan.sendable > 0 else { return showToast(L("보낼 수 있는 글자가 없어요")) }
 
         lock.lock()
         guard st.typing == nil else { lock.unlock(); return }
@@ -1027,7 +1027,7 @@ final class InputRouter {
         t.resume()
         lock.unlock()
 
-        HIDLog.info("클립보드 보내기 시작")
+        HIDLog.info(L("클립보드 보내기 시작"))
         showTypingProgress(remaining: plan.sendable, total: plan.sendable)
     }
 
@@ -1047,13 +1047,13 @@ final class InputRouter {
             let stopped = !done
             let skipped = t.plan.skipped
             DispatchQueue.main.async {
-                HIDLog.info(stopped ? "클립보드 보내기 멈춤" : "클립보드 보내기 끝")
+                HIDLog.info(stopped ? L("클립보드 보내기 멈춤") : L("클립보드 보내기 끝"))
                 if stopped {
-                    self.showToast("멈췄어요 · \(sent)자까지 보냈어요", systemImage: "stop.circle")
+                    self.showToast(L("멈췄어요 · \(sent)자까지 보냈어요"), systemImage: "stop.circle")
                 } else if skipped > 0 {
-                    self.showToast("한글 등 일부 글자는 빼고 보냈어요", systemImage: "checkmark")
+                    self.showToast(L("한글 등 일부 글자는 빼고 보냈어요"), systemImage: "checkmark")
                 } else {
-                    self.showToast("보냈어요", systemImage: "checkmark")
+                    self.showToast(L("보냈어요"), systemImage: "checkmark")
                 }
             }
             return
@@ -1074,16 +1074,16 @@ final class InputRouter {
         lock.unlock()
         guard active else { return }
         let seconds = Int((Double(remaining * 2) * ClipboardTyping.interval).rounded(.up))
-        model.toasts.showProgress(title: "아이폰에 입력하는 중", remaining: remaining,
+        model.toasts.showProgress(title: L("아이폰에 입력하는 중"), remaining: remaining,
                                   fraction: total > 0 ? Double(total - remaining) / Double(total) : 1,
-                                  footnote: "Esc를 누르면 멈춰요 · 약 \(max(seconds, 1))초 남음")
+                                  footnote: L("Esc를 누르면 멈춰요 · 약 \(max(seconds, 1))초 남음"))
     }
 
     // MARK: - 그 밖
 
     private func toggleEdge() {
         model.settings.edgeEnabled.toggle()
-        showToast(model.settings.edgeEnabled ? "가장자리 전환을 켰어요" : "가장자리 전환을 껐어요. 단축키로만 넘어가요",
+        showToast(model.settings.edgeEnabled ? L("가장자리 전환을 켰어요") : L("가장자리 전환을 껐어요. 단축키로만 넘어가요"),
                   systemImage: model.settings.edgeEnabled ? "rectangle.righthalf.inset.filled" : "keyboard")
     }
 
@@ -1123,7 +1123,7 @@ final class InputRouter {
         guard let before else { return }
         let now = CGEventSource.flagsState(.hidSystemState).contains(.maskAlphaShift)
         guard now != before else { return }
-        if CapsLockState.set(before) { HIDLog.info("Caps Lock 상태를 되돌렸어요") }
+        if CapsLockState.set(before) { HIDLog.info(L("Caps Lock 상태를 되돌렸어요")) }
     }
 }
 
@@ -1272,9 +1272,9 @@ private struct TapState {
 private extension EnterReason {
     var logLabel: String {
         switch self {
-        case .edge: return "가장자리"
-        case .hotkey: return "단축키"
-        case .menu: return "메뉴"
+        case .edge: return L("가장자리")
+        case .hotkey: return L("단축키")
+        case .menu: return L("메뉴")
         }
     }
 }
@@ -1282,17 +1282,17 @@ private extension EnterReason {
 private extension ReturnReason {
     var logLabel: String {
         switch self {
-        case .edge: return "가장자리"
-        case .hotkey: return "단축키"
-        case .menu: return "메뉴"
-        case .secureInput: return "비밀번호 입력"
-        case .tapDisabled: return "입력 감시 꺼짐"
-        case .disconnected: return "연결 끊김"
-        case .permissionLost: return "권한 꺼짐"
-        case .screenLocked: return "화면 잠금"
-        case .screensChanged: return "모니터 구성 변경"
-        case .transportStalled: return "전송 지연"
-        case .sleep: return "잠자기"
+        case .edge: return L("가장자리")
+        case .hotkey: return L("단축키")
+        case .menu: return L("메뉴")
+        case .secureInput: return L("비밀번호 입력")
+        case .tapDisabled: return L("입력 감시 꺼짐")
+        case .disconnected: return L("연결 끊김")
+        case .permissionLost: return L("권한 꺼짐")
+        case .screenLocked: return L("화면 잠금")
+        case .screensChanged: return L("모니터 구성 변경")
+        case .transportStalled: return L("전송 지연")
+        case .sleep: return L("잠자기")
         }
     }
 }
@@ -1311,12 +1311,12 @@ private enum BackgroundCursor {
         done = true
         let handle = UnsafeMutableRawPointer(bitPattern: -2) // RTLD_DEFAULT
         guard let c = dlsym(handle, "_CGSDefaultConnection"), let s = dlsym(handle, "CGSSetConnectionProperty") else {
-            HIDLog.warn("백그라운드 커서 숨김을 쓸 수 없어요 (함수 없음)")
+            HIDLog.warn(L("백그라운드 커서 숨김을 쓸 수 없어요 (함수 없음)"))
             return
         }
         let connection = unsafeBitCast(c, to: DefaultConnection.self)()
         let r = unsafeBitCast(s, to: SetProperty.self)(connection, connection, "SetsCursorInBackground" as CFString, kCFBooleanTrue)
-        if r != 0 { HIDLog.warn("백그라운드 커서 숨김 설정 실패 (\(r))") }
+        if r != 0 { HIDLog.warn(L("백그라운드 커서 숨김 설정 실패 (\(r))")) }
     }
 }
 

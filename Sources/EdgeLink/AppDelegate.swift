@@ -26,7 +26,8 @@ struct EdgeLinkApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let model = AppModel()
+    /// 화면 언어를 먼저 정해 블루투스 도우미도 같은 언어로 로그를 남기게 한다
+    let model: AppModel = { Lang.exportToChildProcesses(); return AppModel() }()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // EdgeLink가 두 개 실행되면 나중에 켠 것을 끈다
@@ -212,10 +213,10 @@ final class AppModel: NSObject, ObservableObject {
 
     /// 클립보드 보내기 (팝오버 버튼, ⌃⌥⌘V). 첫 사용이거나 영문 외 글자가 섞이면 확인 창부터.
     func requestClipboardSend() {
-        guard settings.clipboardTypingAllowed else { return showToast("회사 정책으로 클립보드 보내기가 꺼져 있어요") }
-        guard isConnected else { return showToast("아이폰이 연결되지 않았어요") }
+        guard settings.clipboardTypingAllowed else { return showToast(L("회사 정책으로 클립보드 보내기가 꺼져 있어요")) }
+        guard isConnected else { return showToast(L("아이폰이 연결되지 않았어요")) }
         let text = NSPasteboard.general.string(forType: .string) ?? ""
-        guard !text.isEmpty else { return showToast("클립보드가 비어 있어요") }
+        guard !text.isEmpty else { return showToast(L("클립보드가 비어 있어요")) }
         let sendable = text.filter { HIDUsage.fromASCII($0) != nil }.count
         let skipped = text.count - sendable
         if !settings.clipboardConfirmSkip || skipped > 0 {
@@ -231,7 +232,7 @@ final class AppModel: NSObject, ObservableObject {
         if dontAskAgain { settings.clipboardConfirmSkip = true }
         // 확인 창을 띄운 뒤 클립보드가 바뀌었으면 확인하지 않은 내용을 보내지 않는다
         guard NSPasteboard.general.changeCount == confirmedClipboardChange else {
-            showToast("클립보드가 바뀌어서 보내지 않았어요")
+            showToast(L("클립보드가 바뀌어서 보내지 않았어요"))
             return
         }
         router.typeClipboard()
@@ -279,7 +280,7 @@ final class AppModel: NSObject, ObservableObject {
         // 연결 로그를 파일로도 남긴다 (문제를 살펴볼 때 씀, 주소 뒷자리는 가림)
         HIDLog.fileURL = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Logs/EdgeLink/EdgeLink.log")
-        HIDLog.info("EdgeLink 시작 (\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"))")
+        HIDLog.info(L("EdgeLink 시작 (\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"))"))
         hangWatch.start()
         // 설정 창의 ⌘, 키 감시가 첫 실행부터 동작하게 미리 만든다
         _ = settingsWindow
@@ -287,8 +288,8 @@ final class AppModel: NSObject, ObservableObject {
         if let d = ProcessInfo.processInfo.environment["EDGELINK_SHOW_DIALOG"] {
             let dialog: AppDialog? = ["clipboard": .clipboardConfirm(sendable: 12, skipped: 3), "reset": .resetPairing,
                                       "log": .connectionLog, "update": .update(version: "9.9.9"), "calibration": .calibration, "support": .supportQR,
-                                      "request": .connectionRequest(name: "지민의 iPhone", address: "00-11-22-33-44-55"),
-                                      "conflict": .shortcutConflict(action: .toggleRemote, hotkey: Hotkey.defaults[.toggleRemote]!, conflictsWith: "입력 소스 전환")][d]
+                                      "request": .connectionRequest(name: L("지민의 iPhone"), address: "00-11-22-33-44-55"),
+                                      "conflict": .shortcutConflict(action: .toggleRemote, hotkey: Hotkey.defaults[.toggleRemote]!, conflictsWith: L("입력 소스 전환"))][d]
             if let dialog { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.present(dialog) } }
         }
         // 개발용: 온보딩을 마쳤어도 창을 바로 연다
@@ -424,17 +425,17 @@ final class AppModel: NSObject, ObservableObject {
                     self.connection = .failed(message: "\(error)")
                 }
             } else {
-                HIDLog.error("페어링 실패: \(BluetoothHID.describe(result))")
-                self.connection = .failed(message: "페어링하지 못했어요 (\(BluetoothHID.describe(result)))")
+                HIDLog.error(L("페어링 실패: \(BluetoothHID.describe(result))"))
+                self.connection = .failed(message: L("페어링하지 못했어요 (\(BluetoothHID.describe(result)))"))
             }
         }
         pairer = p
         connection = .pairing(code: nil)
         let r = p.start(address: address)
         if r != kIOReturnSuccess {
-            HIDLog.error("페어링 시작 실패: \(BluetoothHID.describe(r))")
+            HIDLog.error(L("페어링 시작 실패: \(BluetoothHID.describe(r))"))
             pairer = nil
-            connection = .failed(message: "페어링을 시작하지 못했어요 (\(BluetoothHID.describe(r)))")
+            connection = .failed(message: L("페어링을 시작하지 못했어요 (\(BluetoothHID.describe(r)))"))
         }
     }
 
@@ -446,7 +447,7 @@ final class AppModel: NSObject, ObservableObject {
     }
 
     /// 팝오버 기기 메뉴의 "연결 끊기", 연결 중 "취소". 다시 연결할 때까지 자동으로 붙지 않는다.
-    func disconnectByUser(toast: String = "연결을 끊었어요. 다시 연결하려면 메뉴 막대 아이콘을 누르세요") {
+    func disconnectByUser(toast: String = L("연결을 끊었어요. 다시 연결하려면 메뉴 막대 아이콘을 누르세요")) {
         disconnect()
         disconnectedByUser = true
         showToast(toast)
@@ -518,7 +519,7 @@ final class AppModel: NSObject, ObservableObject {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            HIDLog.warn("로그인 항목 변경 실패: \(error.localizedDescription)")
+            HIDLog.warn(L("로그인 항목 변경 실패: \(error.localizedDescription)"))
             if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         }
         objectWillChange.send()
@@ -541,7 +542,7 @@ final class AppModel: NSObject, ObservableObject {
             w.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
-            w.title = "EdgeLink 시작하기"
+            w.title = L("EdgeLink 시작하기")
             // 제목 표시줄이 내용 위에 겹치는 창이라, 내용 크기가 아니라 창 전체 크기를 720×560으로 둔다
             let size = NSSize(width: 720, height: 560)
             w.setFrame(NSRect(origin: .zero, size: size), display: false)
@@ -624,20 +625,20 @@ extension AppModel: HIDHelperClientDelegate {
             switch reason {
             case .user: connection = .idle
             case let .openFailed(stage, code):
-                connection = .failed(message: "\(stage) 실패 (\(BluetoothHID.describe(code)))")
+                connection = .failed(message: L("\(L(dynamic: stage)) 실패 (\(BluetoothHID.describe(code)))"))
             case .rejected: break  // 위에서 이미 처리
-            case .virtualCableUnplug: connection = .failed(message: "아이폰에서 연결을 해제했어요")
-            case .channelClosed, .stalled: connection = .failed(message: "연결이 끊겼어요")
-            case .helperLost: connection = .failed(message: "연결이 끊겼어요")
+            case .virtualCableUnplug: connection = .failed(message: L("아이폰에서 연결을 해제했어요"))
+            case .channelClosed, .stalled: connection = .failed(message: L("연결이 끊겼어요"))
+            case .helperLost: connection = .failed(message: L("연결이 끊겼어요"))
             }
         }
     }
 
     /// 허용하지 않은 기기가 연결해 와서 도우미가 채널을 닫았다. 확인 창을 띄우고, 허용하면 그 기기로 Mac이 먼저 연결한다.
     func hid(_ hid: HIDHelperClient, didRejectIncoming address: String, name: String) {
-        let name = name.isEmpty ? (address.isEmpty ? "이름 없는 기기" : address) : name
+        let name = name.isEmpty ? (address.isEmpty ? L("이름 없는 기기") : address) : name
         if let asked = connectionPrompts[address], Date().timeIntervalSince(asked) < 300 {
-            HIDLog.info("최근에 물어본 기기라 조용히 거절")
+            HIDLog.info(L("최근에 물어본 기기라 조용히 거절"))
             return
         }
         connectionPrompts[address] = Date()
@@ -651,9 +652,9 @@ extension AppModel: HIDHelperClientDelegate {
 
     /// SDP 등록 실패 등
     func hid(_ hid: HIDHelperClient, didFail message: String) {
-        if message.contains("채널"), let a = connectingAddress ?? settings.lastDeviceAddress,
+        if FailureText.mentionsChannel(message), let a = connectingAddress ?? settings.lastDeviceAddress,
            !settings.hidConnectedAddresses.contains(a.lowercased()) {
-            if !needsKeyboardPairing { HIDLog.warn("이 Mac에서 연결된 적 없는 기기가 키보드 연결을 거절해요. 아이폰에서 이 Mac을 키보드로 페어링해야 해요") }
+            if !needsKeyboardPairing { HIDLog.warn(L("이 Mac에서 연결된 적 없는 기기가 키보드 연결을 거절해요. 아이폰에서 이 Mac을 키보드로 페어링해야 해요")) }
             needsKeyboardPairing = true
         }
         connection = .failed(message: message)
@@ -690,7 +691,7 @@ extension AppModel: CBCentralManagerDelegate {
             if settings.onboardingDone, !isConnected, let a = settings.lastDeviceAddress { connect(address: a, automatic: true) }
         } else {
             hid.cancelReconnect()
-            connection = .failed(message: "Mac 블루투스가 꺼져 있어요")
+            connection = .failed(message: L("Mac 블루투스가 꺼져 있어요"))
         }
     }
 }
@@ -728,9 +729,9 @@ struct MenuBarIcon: View {
     }
 
     private var label: String {
-        if warning { return "EdgeLink · 문제 있음" }
-        if model.isConnected, model.controlMode != .mac { return "EdgeLink · 아이폰 조작 중" }
-        return model.isConnected ? "EdgeLink · 연결됨" : "EdgeLink · 연결 안 됨"
+        if warning { return L("EdgeLink · 문제 있음") }
+        if model.isConnected, model.controlMode != .mac { return L("EdgeLink · 아이폰 조작 중") }
+        return model.isConnected ? L("EdgeLink · 연결됨") : L("EdgeLink · 연결 안 됨")
     }
 
     private static var cache: [String: NSImage] = [:]

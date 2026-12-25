@@ -8,10 +8,10 @@ public enum ScreenEdge: String, Codable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .left: return "왼쪽"
-        case .right: return "오른쪽"
-        case .top: return "위"
-        case .bottom: return "아래"
+        case .left: return L("왼쪽")
+        case .right: return L("오른쪽")
+        case .top: return L("위")
+        case .bottom: return L("아래")
         }
     }
 }

@@ -45,7 +45,7 @@ final class CalibrationSession: ObservableObject {
         phase = .intro(note: Self.cancelledNote)
     }
 
-    static let cancelledNote = "취소했어요. 이전 설정을 그대로 두었어요."
+    static let cancelledNote = L("취소했어요. 이전 설정을 그대로 두었어요.")
 
     func resetToDefault() {
         model.settings.unitsPerPointValue = 2.0
@@ -65,14 +65,14 @@ final class CalibrationSession: ObservableObject {
             if value < 0.2 {
                 // 라우터가 이미 저장했을 수 있으니 이전 값으로 되돌린다 ("그대로 두었어요"가 맞게)
                 if model.settings.unitsPerPointValue != old { model.settings.unitsPerPointValue = old }
-                phase = .failed(title: "움직인 양이 너무 적어요",
-                                reason: "아이폰 포인터를 오른쪽 아래 끝까지 옮기기 전에 클릭한 것 같아요.")
+                phase = .failed(title: L("움직인 양이 너무 적어요"),
+                                reason: L("아이폰 포인터를 오른쪽 아래 끝까지 옮기기 전에 클릭한 것 같아요."))
             } else {
                 // 설계 문서 › 보정: 범위 0.6~4.0 (표시만 맞춘다)
                 phase = .done(old: old, new: min(max(value, 0.6), 4.0))
             }
         case let .failed(reason):
-            phase = .failed(title: "위치를 맞추지 못했어요", reason: reason)
+            phase = .failed(title: L("위치를 맞추지 못했어요"), reason: reason)
         case .cancelled:
             phase = .intro(note: Self.cancelledNote)
         }
@@ -87,7 +87,7 @@ struct CalibrationView: View {
 
     var body: some View {
         DialogFrame {
-            DialogTitle("돌아오는 위치 맞추기")
+            DialogTitle(L("돌아오는 위치 맞추기"))
             switch session.phase {
             case let .intro(note): intro(note)
             case .preparing, .measuring: measuring
@@ -108,11 +108,11 @@ struct CalibrationView: View {
     private func intro(_ note: String?) -> some View {
         VStack(alignment: .leading, spacing: Space.l) {
             VStack(alignment: .leading, spacing: Space.s) {
-                Text("Mac으로 돌아올 때 커서가 엉뚱한 곳에 나타나면 한 번 맞춰 주세요.")
+                Text(L("Mac으로 돌아올 때 커서가 엉뚱한 곳에 나타나면 한 번 맞춰 주세요."))
                     .font(Typo.body).foregroundStyle(Color.textPrimary).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
                 // 문장마다 한 줄 (중간에서 갈리지 않게)
-                Text("시작하면 아이폰 포인터가 왼쪽 위 끝으로 가요.\n천천히 오른쪽 아래 끝까지 옮긴 뒤 클릭하세요.")
+                Text(L("시작하면 아이폰 포인터가 왼쪽 위 끝으로 가요.\n천천히 오른쪽 아래 끝까지 옮긴 뒤 클릭하세요."))
                     .font(Typo.secondary).foregroundStyle(Color.textSecondary).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -123,10 +123,10 @@ struct CalibrationView: View {
                 Text(note).font(Typo.secondary).foregroundStyle(Color.textPrimary)
             }
             // 꺼진 이유는 흐린 버튼과 같은 줄 왼쪽에
-            DialogButtonRow(note: model.isConnected ? nil : "아이폰을 연결하면 쓸 수 있어요") {
-                Button("닫기") { handle.close() }
+            DialogButtonRow(note: model.isConnected ? nil : L("아이폰을 연결하면 쓸 수 있어요")) {
+                Button(L("닫기")) { handle.close() }
                     .buttonStyle(DialogButtonStyle(kind: .plain))
-                Button("시작") { session.start() }
+                Button(L("시작", en: "Start")) { session.start() }
                     .buttonStyle(DialogButtonStyle(kind: .primary, dimWhenDisabled: true))
                     .keyboardShortcut(.defaultAction)
                     .disabled(!model.isConnected)
@@ -144,14 +144,14 @@ struct CalibrationView: View {
                 .padding(.vertical, Space.s)
             HStack(spacing: Space.s) {
                 Spinner(size: 14)
-                Text(ready ? "오른쪽 아래 끝까지 옮기고 클릭하세요" : "아이폰 포인터를 왼쪽 위로 보내는 중…")
+                Text(ready ? L("오른쪽 아래 끝까지 옮기고 클릭하세요") : L("아이폰 포인터를 왼쪽 위로 보내는 중…"))
                     .font(Typo.font(13, .semibold))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             // 따로 한 줄을 쓰지 않고 취소 버튼 옆에
-            DialogButtonRow(note: "Esc를 눌러도 취소돼요") {
-                Button("취소") { session.cancel() }
+            DialogButtonRow(note: L("Esc를 눌러도 취소돼요")) {
+                Button(L("취소")) { session.cancel() }
                     .buttonStyle(DialogButtonStyle(kind: .plain))
             }
         }
@@ -161,13 +161,13 @@ struct CalibrationView: View {
 
     private var done: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            DialogStatus(systemImage: "checkmark.circle", color: .successText, title: "완료했어요",
-                         message: "이제 Mac으로 돌아올 때 커서가 아이폰에서 있던 자리에 나타나요.")
+            DialogStatus(systemImage: "checkmark.circle", color: .successText, title: L("완료했어요"),
+                         message: L("이제 Mac으로 돌아올 때 커서가 아이폰에서 있던 자리에 나타나요."))
             DialogButtonRow {
-                Button("다시 하기") { session.start() }
+                Button(L("다시 하기")) { session.start() }
                     .buttonStyle(DialogButtonStyle(kind: .plain))
                     .disabled(!model.isConnected)
-                Button("완료") { handle.close() }
+                Button(L("완료")) { handle.close() }
                     .buttonStyle(DialogButtonStyle(kind: .primary))
                     .keyboardShortcut(.defaultAction)
             }
@@ -176,18 +176,18 @@ struct CalibrationView: View {
 
     private func failed(_ title: String, _ reason: String) -> some View {
         // 버튼 두 개가 길어 꺼진 이유는 버튼 줄 대신 설명 끝에 붙인다
-        let offline = model.isConnected ? "" : " 아이폰을 연결하면 다시 할 수 있어요."
+        let offline = model.isConnected ? "" : " " + L("아이폰을 연결하면 다시 할 수 있어요.")
         return VStack(alignment: .leading, spacing: Space.l) {
             DialogStatus(systemImage: "xmark.circle", color: .dangerText, title: title,
-                         message: "\(reason) 이전\u{00A0}설정을 그대로 두었어요.\(offline)")
+                         message: L("\(reason) 이전\u{00A0}설정을 그대로 두었어요.\(offline)"))
             DialogButtonRow {
-                Button("처음 설정으로 되돌리기") {
+                Button(L("처음 설정으로 되돌리기")) {
                     session.resetToDefault()
-                    model.showToast("처음 설정으로 되돌렸어요")
+                    model.showToast(L("처음 설정으로 되돌렸어요"))
                     handle.close()
                 }
                 .buttonStyle(DialogButtonStyle(kind: .plain))
-                Button("다시 하기") { session.start() }
+                Button(L("다시 하기")) { session.start() }
                     .buttonStyle(DialogButtonStyle(kind: .primary, dimWhenDisabled: true))
                     .keyboardShortcut(.defaultAction)
                     .disabled(!model.isConnected)

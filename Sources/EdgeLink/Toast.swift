@@ -1,4 +1,5 @@
 import AppKit
+import EdgeLinkCore
 import SwiftUI
 
 /// 화면 위쪽 가운데 알림, 2.5초 (캔버스 4-2). 클립보드 보내는 중 진행 알림도 같은 자리에 뜬다 (캔버스 4-4).
@@ -155,7 +156,7 @@ private struct ProgressToastView: View {
                     .accessibilityHidden(true)
                 Text(title).font(Typo.font(13, .bold))
                 Spacer(minLength: Space.s)
-                Text("\(remaining)자 남음").font(Typo.secondary).foregroundStyle(Color.textSecondary)
+                Text(L("\(remaining)자 남음")).font(Typo.secondary).foregroundStyle(Color.textSecondary)
             }
             GeometryReader { g in
                 ZStack(alignment: .leading) {

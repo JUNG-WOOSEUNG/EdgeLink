@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant M as Mac (edgelink-hid)
+    participant P as iPhone
+    Note over M: Register HID service in SDP<br/>(UUID 0x1124, keyboard + mouse combo)
+    M->>P: Baseband connection (authentication required)
+    M->>P: Open control channel (L2CAP PSM 0x11)
+    M->>P: Open interrupt channel (L2CAP PSM 0x13)
+    P-->>M: Recognized as an HID device
+    Note over M,P: Connected. Reports go over the interrupt channel
+    P->>M: iPhone may reconnect first<br/>(default device only, others are asked first)

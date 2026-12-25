@@ -15,8 +15,11 @@ fi
 PP=$(mktemp)
 trap 'rm -f "$PP"' EXIT
 printf '{"executablePath":"%s","args":["--no-sandbox","--headless=new"]}' "$CHROME" > "$PP"
-for f in docs/diagrams/*.mmd; do
+# 한국어: docs/diagrams/*.mmd → docs/images/, 영어(README.en.md): docs/diagrams/en/*.mmd → docs/images/en/
+mkdir -p docs/images/en
+for f in docs/diagrams/*.mmd docs/diagrams/en/*.mmd; do
   name=$(basename "$f" .mmd)
-  "$MMDC" -q -i "$f" -o "docs/images/diagram-$name.png" -c docs/diagrams/theme.json -C docs/diagrams/style.css -p "$PP" -s 2 -b white
-  echo "docs/images/diagram-$name.png"
+  case "$f" in docs/diagrams/en/*) out="docs/images/en/diagram-$name.png" ;; *) out="docs/images/diagram-$name.png" ;; esac
+  "$MMDC" -q -i "$f" -o "$out" -c docs/diagrams/theme.json -C docs/diagrams/style.css -p "$PP" -s 2 -b white
+  echo "$out"
 done

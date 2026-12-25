@@ -95,10 +95,10 @@ private struct UpdateBanner: View {
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brand)
                     .accessibilityHidden(true)
-                Text("새 버전 \(r.version)\(Josa.iGa(r.version)) 나왔어요")
+                Text(L("새 버전 \(Josa.subject(r.version)) 나왔어요"))
                     .font(Typo.font(12, .semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button("업데이트") { model.dialogs.present(.update(version: r.version)) }
+                Button(L("업데이트")) { model.dialogs.present(.update(version: r.version)) }
                     .buttonStyle(PillButtonStyle(height: 26))
             }
             .padding(EdgeInsets(top: Space.s, leading: Space.m, bottom: Space.s, trailing: Space.s))
@@ -135,7 +135,7 @@ extension String {
     /// 영문·숫자 바로 뒤에 붙은 한글(조사)에서 줄이 갈리지 않게 한다 ("Mac이라면"이 "Mac / 이라면"으로 나뉘지 않게).
     /// 사이에 U+2060(단어 잇기)을 넣는다. 눈에는 보이지 않는다.
     var keepingWords: String {
-        replacingOccurrences(of: #"([A-Za-z0-9)])(?=[가-힣])"#, with: "$1\u{2060}", options: .regularExpression)
+        replacingOccurrences(of: #"([A-Za-z0-9)])(?=[가-힣])"#, with: "$1\u{2060}", options: .regularExpression)  // l10n:ignore (정규식)
     }
 }
 
@@ -188,7 +188,7 @@ struct PopoverHeader: View {
         switch state {
         case .problem:
             // 무슨 문제인지는 바로 아래 카드 제목이 말한다
-            Text("문제 있음 · 전환을 멈췄어요")
+            Text(L("문제 있음 · 전환을 멈췄어요"))
                 .font(Typo.font(12, .semibold))
                 .foregroundStyle(Color.warningStrong)
         default:
@@ -218,19 +218,19 @@ struct PopoverHeader: View {
 
     private var statusText: String {
         switch state {
-        case .setup: return "설정 중"
+        case .setup: return L("설정 중")
         case .disconnected:
             switch model.connection {
-            case .connecting: return "연결하는 중…"
-            case .pairing: return "페어링하는 중…"
-            case .failed: return isFailed ? "연결 실패" : "연결 끊김"
-            default: return noDevice ? "연결된 기기 없음" : "연결 끊김"
+            case .connecting: return L("연결하는 중…")
+            case .pairing: return L("페어링하는 중…")
+            case .failed: return isFailed ? L("연결 실패") : L("연결 끊김")
+            default: return noDevice ? L("연결된 기기 없음") : L("연결 끊김")
             }
         case .connected:
             switch model.controlMode {
-            case .mac: return "연결됨 · Mac 조작 중"
-            case .phone: return "연결됨 · \(settings.profile.model.isPad ? "아이패드" : "아이폰") 조작 중"
-            case .calibrating: return "연결됨 · 위치 맞추는 중"
+            case .mac: return L("연결됨 · Mac 조작 중")
+            case .phone: return L("연결됨 · \(settings.profile.model.isPad ? L("아이패드") : L("아이폰")) 조작 중")
+            case .calibrating: return L("연결됨 · 위치 맞추는 중")
             }
         case .problem: return ""
         }
@@ -273,15 +273,15 @@ struct PopoverFooter: View {
             Rectangle().fill(Color.line).frame(height: 1)
             // 단축키(⌘, ⌘Q)는 그대로 동작하지만 글자로는 보이지 않는다 (바닥 줄을 가볍게)
             HStack {
-                Button("설정…") { model.openSettings() }
+                Button(L("설정…")) { model.openSettings() }
                     .buttonStyle(FooterButtonStyle())
                     .keyboardShortcut(",", modifiers: .command)
-                    .accessibilityLabel("설정")
+                    .accessibilityLabel(L("설정"))
                 Spacer()
-                Button("EdgeLink 종료") { NSApp.terminate(nil) }
+                Button(L("EdgeLink 종료")) { NSApp.terminate(nil) }
                     .buttonStyle(FooterButtonStyle())
                     .keyboardShortcut("q", modifiers: .command)
-                    .accessibilityLabel("EdgeLink 종료")
+                    .accessibilityLabel(L("EdgeLink 종료"))
             }
             .padding(.horizontal, Space.s).padding(.vertical, Space.xs)
         }
@@ -385,7 +385,7 @@ struct PillSwitchStyle: ToggleStyle {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityValue(configuration.isOn ? "켬" : "끔")
+        .accessibilityValue(configuration.isOn ? L("켬") : L("끔"))
     }
 }
 
@@ -408,18 +408,18 @@ struct SetupCard: View {
         let group = next.group ?? (next == .welcome ? 0 : groupCount - 1)
         VStack(alignment: .leading, spacing: Space.l) {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text(almost ? "거의 다 됐어요" : "설정이 조금 남았어요").font(Typo.screenTitle)
-                Text(almost ? "마무리 화면만 보면 바로 쓸 수 있어요." : "멈춘 곳부터 이어서 하면 돼요.")
+                Text(almost ? L("거의 다 됐어요") : L("설정이 조금 남았어요")).font(Typo.screenTitle)
+                Text(almost ? L("마무리 화면만 보면 바로 쓸 수 있어요.") : L("멈춘 곳부터 이어서 하면 돼요."))
                     .font(Typo.body).foregroundStyle(Color.textSecondary)
             }
             VStack(alignment: .leading, spacing: Space.m) {
                 HStack {
-                    Text("다음: \(almost ? "마무리" : next.title)").font(Typo.font(12, .bold)).foregroundStyle(Color.brandStrong)
+                    Text(L("다음: \(almost ? L("마무리") : next.title)")).font(Typo.font(12, .bold)).foregroundStyle(Color.brandStrong)
                     Spacer()
-                    Text("\(group + 1) / \(groupCount)단계").font(Typo.secondary).foregroundStyle(Color.textSecondary)
+                    Text(L("\(group + 1) / \(groupCount)단계")).font(Typo.secondary).foregroundStyle(Color.textSecondary)
                 }
                 ProgressBar(value: Double(doneGroups(step: step)) / Double(groupCount))
-                Button { model.openOnboarding() } label: { Text(almost ? "마무리하기" : "설정 이어하기") }
+                Button { model.openOnboarding() } label: { Text(almost ? L("마무리하기") : L("설정 이어하기")) }
                     .buttonStyle(WidePillStyle(height: 38))
             }
             .padding(Space.l)
@@ -433,10 +433,10 @@ struct SetupCard: View {
     private func groups(step: Int) -> [(String, Bool)] {
         let permsDone = previewStep.map { $0 >= OnboardingStep.permissions.rawValue } ?? permissions.allGranted
         return [
-            ("Mac 권한 3가지", permsDone),
-            ("아이폰 연결", step >= OnboardingStep.test.rawValue),
-            ("배치", step >= OnboardingStep.layout.rawValue),
-            ("연습", step >= OnboardingStep.practice.rawValue),
+            (L("Mac 권한 3가지"), permsDone),
+            (L("아이폰 연결"), step >= OnboardingStep.test.rawValue),
+            (L("배치"), step >= OnboardingStep.layout.rawValue),
+            (L("연습"), step >= OnboardingStep.practice.rawValue),
         ]
     }
 
@@ -456,7 +456,7 @@ struct SetupCard: View {
                     Text(name)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(name), 끝남")
+                .accessibilityLabel(L("\(name), 끝남"))
             }
             if !left.isEmpty {
                 HStack(spacing: Space.s) {
@@ -465,7 +465,7 @@ struct SetupCard: View {
                     Text(left.joined(separator: " · "))
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(left.joined(separator: ", ")), 남음")
+                .accessibilityLabel(L("\(left.joined(separator: ", ")), 남음"))
             }
         }
         .font(Typo.secondary).foregroundStyle(Color.textSecondary)
@@ -483,7 +483,7 @@ struct ProgressBar: View {
         }
         .frame(height: 6)
         .accessibilityElement()
-        .accessibilityLabel("진행 \(Int(value * 100))%")
+        .accessibilityLabel(L("진행 \(Int(value * 100))%"))
     }
 }
 
@@ -515,7 +515,7 @@ struct ProblemCard: View {
                     }
                 }
                 .foregroundStyle(Color.warningText)
-                Button { action() } label: { Text(copied ? "복사했어요" : copy.cta) }
+                Button { action() } label: { Text(copied ? L("복사했어요") : copy.cta) }
                     .buttonStyle(WidePillStyle(height: 38))
                 Text(copy.hint.keepingWords).font(Typo.caption).foregroundStyle(Color.warningText).lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -529,30 +529,30 @@ struct ProblemCard: View {
     private var copy: (title: String, why: String, body: String?, cta: String, hint: String) {
         switch problem {
         case .policy:
-            return ("회사 정책으로 막혀 있을 수 있어요",
-                    "회사에서 관리하는 Mac은 관리자가 권한을 막아 둘 수 있어요. 복사한 내용을 관리자에게 보내 허용을 요청하세요.",
-                    "1분이 지나도 권한이 켜지지 않았어요.",
-                    "관리자에게 보낼 내용 복사",
-                    "앱 이름과 필요한 권한 3가지, 그 이유가 복사돼요.")
+            return (L("회사 정책으로 막혀 있을 수 있어요"),
+                    L("회사에서 관리하는 Mac은 관리자가 권한을 막아 둘 수 있어요. 복사한 내용을 관리자에게 보내 허용을 요청하세요."),
+                    L("1분이 지나도 권한이 켜지지 않았어요."),
+                    L("관리자에게 보낼 내용 복사"),
+                    L("앱 이름과 필요한 권한 3가지, 그 이유가 복사돼요."))
         case let .permission(kind):
-            return ("\(kind.title) 권한이 꺼졌어요",
-                    "이 권한이 없으면 아이폰을 조작하는 동안에도 입력이 Mac으로 가요. 그래서 아이폰으로 넘어가기를 멈췄어요. 다시 켜면 바로 동작해요.",
+            return (L("\(kind.title) 권한이 꺼졌어요"),
+                    L("이 권한이 없으면 아이폰을 조작하는 동안에도 입력이 Mac으로 가요. 그래서 아이폰으로 넘어가기를 멈췄어요. 다시 켜면 바로 동작해요."),
                     nil,
-                    "시스템 설정에서 다시 켜기",
-                    "시스템 설정 › \("개인정보 보호 및 보안".nonBreaking) › \(kind.settingsName.nonBreaking)에서 EdgeLink를 켜 주세요.")
+                    L("시스템 설정에서 다시 켜기"),
+                    L("시스템 설정 › \(L("개인정보 보호 및 보안").nonBreaking) › \(kind.settingsName.nonBreaking)에서 EdgeLink를 켜 주세요."))
         case .bluetoothDenied:
-            return ("블루투스 권한이 없어요",
-                    "블루투스 권한이 있어야 아이폰에 키보드·마우스로 연결할 수 있어요.",
+            return (L("블루투스 권한이 없어요"),
+                    L("블루투스 권한이 있어야 아이폰에 키보드·마우스로 연결할 수 있어요."),
                     nil,
-                    "시스템 설정에서 켜기",
-                    "시스템 설정 › \("개인정보 보호 및 보안".nonBreaking) › Bluetooth에서 EdgeLink를 켜 주세요.")
+                    L("시스템 설정에서 켜기"),
+                    L("시스템 설정 › \(L("개인정보 보호 및 보안").nonBreaking) › Bluetooth에서 EdgeLink를 켜 주세요."))
         case .bluetoothOff:
-            let name = settings.lastDeviceName.map(\.nonBreaking) ?? "기본 기기"
-            return ("Mac 블루투스가 꺼져 있어요",
-                    "블루투스가 켜져야 아이폰에 연결할 수 있어요.",
+            let name = settings.lastDeviceName.map(\.nonBreaking) ?? L("기본 기기")
+            return (L("Mac 블루투스가 꺼져 있어요"),
+                    L("블루투스가 켜져야 아이폰에 연결할 수 있어요."),
                     nil,
-                    "블루투스 설정 열기",
-                    "켜면 \(name)에 다시 연결해요.")
+                    L("블루투스 설정 열기"),
+                    L("켜면 \(name)에 다시 연결해요."))
         }
     }
 
@@ -598,7 +598,7 @@ struct DisconnectedCard: View {
     private var list: some View {
             VStack(alignment: .leading, spacing: Space.s) {
                 if !others.isEmpty {
-                    Text("다른 기기").font(Typo.font(12, .semibold)).foregroundStyle(Color.textSecondary)
+                    Text(L("다른 기기")).font(Typo.font(12, .semibold)).foregroundStyle(Color.textSecondary)
                     ForEach(others) { item in
                         Button { model.connect(address: item.address) } label: {
                             HStack(spacing: Space.s) {
@@ -607,7 +607,7 @@ struct DisconnectedCard: View {
                                     .frame(width: 18)
                                 Text(item.name).font(Typo.body).lineLimit(1).truncationMode(.middle)
                                 Spacer()
-                                Text("연결").font(Typo.font(12, .semibold)).foregroundStyle(busy ? Color.textDecor : .brandText)
+                                Text(L("연결", en: "Connect")).font(Typo.font(12, .semibold)).foregroundStyle(busy ? Color.textDecor : .brandText)
                             }
                             .padding(.horizontal, Space.m)
                             .frame(height: 44)
@@ -617,11 +617,11 @@ struct DisconnectedCard: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(busy)
-                        .accessibilityLabel("\(item.name) 연결")
+                        .accessibilityLabel(L("\(item.name) 연결"))
                     }
                 }
                 if !noDevice {
-                    Button("+ 새 기기 페어링") { model.openOnboarding(at: .pairing) }
+                    Button(L("+ 새 기기 페어링")) { model.openOnboarding(at: .pairing) }
                         .buttonStyle(LinkButtonStyle(size: 12))
                         .padding(.vertical, Space.xs)
                 }
@@ -649,7 +649,7 @@ struct DisconnectedCard: View {
                     .frame(width: 22, height: 22)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(settings.lastDeviceName ?? "기본 기기").font(Typo.font(14, .bold))
+                    Text(settings.lastDeviceName ?? L("기본 기기")).font(Typo.font(14, .bold))
                         .lineLimit(1).truncationMode(.middle)
                     Text(subtitle(now: now)).font(Typo.secondary).foregroundStyle(Color.textSecondary)
                 }
@@ -667,7 +667,7 @@ struct DisconnectedCard: View {
             .disabled(busy)
             if showCancel(now: now) {
                 // 연결이 오래 걸리면 멈출 수 있게
-                Button("취소") { model.disconnectByUser(toast: "연결을 취소했어요") }
+                Button(L("취소")) { model.disconnectByUser(toast: L("연결을 취소했어요")) }
                     .buttonStyle(LinkButtonStyle(size: 12, color: .textSecondary))
                     .frame(maxWidth: .infinity)
             }
@@ -706,11 +706,11 @@ struct DisconnectedCard: View {
             if model.failureStreak >= 3 {
                 // 할 일은 한 줄로, 어떻게 하는지는 ⓘ에
                 HStack(alignment: .center, spacing: Space.xs) {
-                    Text("계속 안 되면 다시 페어링해 보세요.")
+                    Text(L("계속 안 되면 다시 페어링해 보세요."))
                         .font(Typo.secondary).foregroundStyle(Color.textSecondary)
-                    InfoTip("아이폰 설정 › Bluetooth에서 이 Mac을 ‘이 기기 지우기’ 한 뒤, 아래 ‘새 기기 페어링’으로 다시 연결하세요.")
+                    InfoTip(L("아이폰 설정 › Bluetooth에서 이 Mac을 ‘이 기기 지우기’ 한 뒤, 아래 ‘새 기기 페어링’으로 다시 연결하세요."))
                     Spacer(minLength: Space.s)
-                    Button("연결 로그 보기") { model.present(.connectionLog) }
+                    Button(L("연결 로그 보기")) { model.present(.connectionLog) }
                         .buttonStyle(LinkButtonStyle(size: 12))
                 }
             }
@@ -726,14 +726,14 @@ struct DisconnectedCard: View {
                     .frame(width: 26, height: 26))
                 .accessibilityHidden(true)
             VStack(spacing: Space.xs) {
-                Text("아직 페어링한 기기가 없어요").font(Typo.font(15, .bold))
+                Text(L("아직 페어링한 기기가 없어요")).font(Typo.font(15, .bold))
                 // 두 줄을 비슷한 길이로 나눠 마지막 줄에 한 단어만 남지 않게
-                Text("아이폰에서 \("설정 › Bluetooth".nonBreaking)를 열어 두고\n아래 버튼을 눌러 주세요.")
+                Text(L("아이폰에서 \(L("설정 › Bluetooth").nonBreaking)를 열어 두고\n아래 버튼을 눌러 주세요."))
                     .font(Typo.secondary).foregroundStyle(Color.textSecondary).lineSpacing(3)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button("새 기기 페어링") { model.openOnboarding(at: .pairing) }
+            Button(L("새 기기 페어링")) { model.openOnboarding(at: .pairing) }
                 .buttonStyle(PillButtonStyle(height: 36))
                 .padding(.top, Space.xs)
         }
@@ -745,10 +745,10 @@ struct DisconnectedCard: View {
     /// 머리글(연결하는 중·연결 실패·연결 끊김)과 맞게. 끊긴 시각을 알면 시각만.
     private func subtitle(now: Date) -> String {
         switch model.connection {
-        case .connecting, .pairing: return "기본 기기"
+        case .connecting, .pairing: return L("기본 기기")
         default:
-            if failure != nil { return "연결하지 못했어요" }
-            return "기본 기기" + (ago(now: now).map { " · \($0)" } ?? "")
+            if failure != nil { return L("연결하지 못했어요") }
+            return L("기본 기기") + (ago(now: now).map { " · \($0)" } ?? "")
         }
     }
 
@@ -762,9 +762,9 @@ struct DisconnectedCard: View {
     private func ago(now: Date) -> String? {
         guard let t = model.disconnectedAt else { return nil }
         let m = Int(now.timeIntervalSince(t) / 60)
-        if m < 1 { return "방금 끊겼어요" }
-        if m < 60 { return "\(m)분 전에 끊겼어요" }
-        return "\(m / 60)시간 전에 끊겼어요"
+        if m < 1 { return L("방금 끊겼어요") }
+        if m < 60 { return L("\(m)분 전에 끊겼어요") }
+        return L("\(m / 60)시간 전에 끊겼어요")
     }
 
     /// 아이폰이 근처에 없어 자동 재연결을 멈췄는지
@@ -778,20 +778,20 @@ struct DisconnectedCard: View {
 
     /// "1분 뒤에 자동으로 다시 시도해요." 예약이 없으면 할 일을 말한다.
     private func retrySentence(now: Date) -> String {
-        if model.disconnectedByUser { return "위 버튼을 누르면 다시 연결해요." }
-        guard settings.autoReconnect else { return "자동 다시 연결이 꺼져 있어요. 설정 › 연결에서 켤 수 있어요." }
-        if reconnectPaused { return "아이폰이 근처에 없는 것 같아 다시 시도하지 않아요. 아이폰이 가까이 있으면 위 버튼을 눌러 주세요." }
-        guard let r = retryIn(now: now) else { return "위 버튼을 누르면 바로 연결해요." }
-        if r < 1 { return "곧 자동으로 다시 시도해요." }
-        if r < 60 { return "\(Int(r.rounded(.up)))초 뒤에 자동으로 다시 시도해요." }
-        return "\(Int((r / 60).rounded(.up)))분 뒤에 자동으로 다시 시도해요."
+        if model.disconnectedByUser { return L("위 버튼을 누르면 다시 연결해요.") }
+        guard settings.autoReconnect else { return L("자동 다시 연결이 꺼져 있어요. 설정 › 연결에서 켤 수 있어요.") }
+        if reconnectPaused { return L("아이폰이 근처에 없는 것 같아 다시 시도하지 않아요. 아이폰이 가까이 있으면 위 버튼을 눌러 주세요.") }
+        guard let r = retryIn(now: now) else { return L("위 버튼을 누르면 바로 연결해요.") }
+        if r < 1 { return L("곧 자동으로 다시 시도해요.") }
+        if r < 60 { return L("\(Int(r.rounded(.up)))초 뒤에 자동으로 다시 시도해요.") }
+        return L("\(Int((r / 60).rounded(.up)))분 뒤에 자동으로 다시 시도해요.")
     }
 
     private var buttonTitle: String {
         switch model.connection {
-        case .connecting: return "연결하는 중…"
-        case let .pairing(code): return code.map { String(format: "번호 %06d 확인 중…", $0) } ?? "페어링하는 중…"
-        default: return "다시 연결"
+        case .connecting: return L("연결하는 중…")
+        case let .pairing(code): return code.map { L("번호 \(String(format: "%06d", $0)) 확인 중…") } ?? L("페어링하는 중…")
+        default: return L("다시 연결")
         }
     }
 
@@ -801,13 +801,13 @@ struct DisconnectedCard: View {
             ? " " + retrySentence(now: now) : ""
         switch model.connection {
         case .connecting, .pairing:
-            return "아이폰 화면과 블루투스가 켜져 있는지 확인해 주세요."
+            return L("아이폰 화면과 블루투스가 켜져 있는지 확인해 주세요.")
         case let .failed(message):
             // 연결됐다가 끊김 ("아이폰에서 연결을 해제했어요" 등)
             return "\(ConnectionError(message).friendly).\(retry)"
         default:
-            if model.disconnectedByUser { return "연결을 끊었어요." }
-            return "아이폰 블루투스가 꺼져 있거나 멀리 있을 수 있어요.\(retry)"
+            if model.disconnectedByUser { return L("연결을 끊었어요.") }
+            return L("아이폰 블루투스가 꺼져 있거나 멀리 있을 수 있어요.\(retry)")
         }
     }
 }
@@ -820,23 +820,23 @@ struct ConnectionError {
 
     init(_ message: String) {
         // AppModel이 그대로 넘기는 사용자 말 (BluetoothHID 끊김 이유)
-        if message == "연결이 끊겼어요" || message == "아이폰에서 연결을 해제했어요" {
+        if message == L("연결이 끊겼어요") || message == L("아이폰에서 연결을 해제했어요") {
             friendly = message; dropped = true; return
         }
         dropped = false
         // "인터럽트 채널(0x13) 실패 (기기 없음)" 같은 문구만 바꾸고, 이미 사용자 말이면 그대로
-        let technical = message.range(of: #"\(.*\)|0x[0-9a-fA-F]+|실패"#, options: .regularExpression) != nil
+        let technical = message.range(of: #"\(.*\)|0x[0-9a-fA-F]+|실패|failed"#, options: [.regularExpression, .caseInsensitive]) != nil  // l10n:ignore
         guard technical else { friendly = message; return }
-        if message.contains("채널") {
-            friendly = "아이폰이 키보드 연결을 받지 않았어요"
-        } else if message.contains("페어링") {
-            friendly = "페어링하지 못했어요"
-        } else if message.contains("기기 연결") || message.contains("기기 없음") {
-            friendly = "아이폰을 찾지 못했어요"
-        } else if message.contains("시간") || message.contains("timeout") {
-            friendly = "아이폰이 제때 답하지 않았어요"
+        if FailureText.mentionsChannel(message) {
+            friendly = L("아이폰이 키보드 연결을 받지 않았어요")
+        } else if FailureText.mentionsPairing(message) {
+            friendly = L("페어링하지 못했어요")
+        } else if FailureText.mentionsDevice(message) {
+            friendly = L("아이폰을 찾지 못했어요")
+        } else if FailureText.mentionsTimeout(message) {
+            friendly = L("아이폰이 제때 답하지 않았어요")
         } else {
-            friendly = "아이폰에 연결하지 못했어요"
+            friendly = L("아이폰에 연결하지 못했어요")
         }
     }
 }
@@ -891,8 +891,10 @@ struct ConnectedPanel: View {
     private var deviceWord: String { settings.profile.model.isPad ? "iPad" : "iPhone" }
     /// "아이폰 화면 왼쪽" (자리를 모르면 "Mac 쪽")
     private var returnSide: String {
-        guard let edge = model.currentPlacement?.edge else { return "Mac 쪽" }
-        return "\(settings.profile.model.isPad ? "아이패드" : "아이폰") 화면 \(edge.returnLabel)"
+        guard let edge = model.currentPlacement?.edge else { return L("Mac 쪽") }
+        // 영어는 문장 가운데에 들어가므로 소문자로 ("left edge of the iPhone screen")
+        let side = edge.returnLabel
+        return L("\(settings.profile.model.isPad ? L("아이패드") : L("아이폰")) 화면 \(side)")
     }
     private var toggleKey: String { (settings.hotkeys[.toggleRemote] ?? Hotkey.defaults[.toggleRemote]!).display }
 
@@ -901,7 +903,7 @@ struct ConnectedPanel: View {
     private var controlSection: some View {
         let calibrating = model.controlMode == .calibrating
         return VStack(alignment: .leading, spacing: Space.s) {
-            Text("지금 조작 중").font(Typo.font(12, .semibold)).foregroundStyle(Color.textSecondary)
+            Text(L("지금 조작 중")).font(Typo.font(12, .semibold)).foregroundStyle(Color.textSecondary)
             HStack(spacing: Space.xs) {
                 segment(title: "Mac", symbol: "laptopcomputer", on: model.controlMode == .mac) {
                     model.router.returnToMac(.menu)
@@ -914,23 +916,34 @@ struct ConnectedPanel: View {
             .background(RoundedRectangle(cornerRadius: 10).fill(Color.segmentTrack))
             .disabled(calibrating)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("조작할 기기")
+            .accessibilityLabel(L("조작할 기기"))
             Group {
                 if calibrating {
-                    Text("위치를 맞추는 동안엔 바꿀 수 없어요.")
+                    Text(L("위치를 맞추는 동안엔 바꿀 수 없어요."))
                 } else if model.controlMode == .phone {
                     // 아이폰 조작 중: 아이폰 화면의 어느 끝으로 밀면 돌아오는지
-                    (settings.edgeEnabled ? Text("\(returnSide) 끝으로 밀거나 ") : Text(""))
-                        + Text(toggleKey).font(Typo.font(12, .semibold)).foregroundColor(.textPrimary) + Text("로 Mac에 돌아와요.")
+                    withKey(settings.edgeEnabled
+                            ? L("\(returnSide) 끝으로 밀거나 \(toggleKey)로 Mac에 돌아와요.")
+                            : L("\(toggleKey)로 Mac에 돌아와요."))
                 } else if settings.edgeEnabled {
-                    Text(settings.crossModifier == .none ? "화면 끝으로 밀거나 " : "\(settings.crossModifier.shortLabel) 키를 누른 채 화면 끝으로 밀거나 ") + Text(toggleKey).font(Typo.font(12, .semibold)).foregroundColor(.textPrimary) + Text("로 넘어가요.")
+                    withKey(settings.crossModifier == .none
+                            ? L("화면 끝으로 밀거나 \(toggleKey)로 넘어가요.")
+                            : L("\(settings.crossModifier.shortLabel) 키를 누른 채 화면 끝으로 밀거나 \(toggleKey)로 넘어가요."))
                 } else {
-                    Text("가장자리 전환이 꺼져 있어요. ") + Text(toggleKey).font(Typo.font(12, .semibold)).foregroundColor(.textPrimary) + Text("로 넘어가요.")
+                    withKey(L("가장자리 전환이 꺼져 있어요. \(toggleKey)로 넘어가요."))
                 }
             }
             .font(Typo.secondary).foregroundStyle(Color.textSecondary).lineSpacing(2)
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// 문장 속 단축키만 진하게. 언어마다 어순이 달라 문장 전체를 번역한 뒤 단축키 자리를 찾아 나눈다.
+    private func withKey(_ sentence: String) -> Text {
+        guard let r = sentence.range(of: toggleKey, options: .backwards) else { return Text(sentence) }
+        return Text(sentence[..<r.lowerBound])
+            + Text(toggleKey).font(Typo.font(12, .semibold)).foregroundColor(.textPrimary)
+            + Text(sentence[r.upperBound...])
     }
 
     private func segment(title: String, symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
@@ -950,17 +963,17 @@ struct ConnectedPanel: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(title) 조작")
+        .accessibilityLabel(L("\(title) 조작"))
         .accessibilityAddTraits(on ? .isSelected : [])
-        .help(on ? "\(title) 조작 중이에요" : "\(title) 조작으로 바꿔요 (\(toggleKey))")
+        .help(on ? L("\(title) 조작 중이에요") : L("\(title) 조작으로 바꿔요 (\(toggleKey))"))
     }
 
     // 자주 바꾸는 스위치 2개 (유리 효과 같은 꾸밈 설정은 설정 › 일반에)
 
     private var toggles: some View {
         VStack(spacing: 0) {
-            Toggle(isOn: $settings.edgeEnabled) { switchLabel("가장자리 전환", "끄면 단축키로만 넘어가요") }
-            Toggle(isOn: $settings.mediaKeysToPhone) { switchLabel("미디어 키를 아이폰으로", "볼륨·재생 키를 아이폰에 보내요") }
+            Toggle(isOn: $settings.edgeEnabled) { switchLabel(L("가장자리 전환"), L("끄면 단축키로만 넘어가요")) }
+            Toggle(isOn: $settings.mediaKeysToPhone) { switchLabel(L("미디어 키를 아이폰으로"), L("볼륨·재생 키를 아이폰에 보내요")) }
         }
         .toggleStyle(PillSwitchStyle())
     }
@@ -983,13 +996,13 @@ struct ConnectedPanel: View {
                 Button { model.requestClipboardSend() } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "doc.on.clipboard").font(.system(size: 13))
-                        Text("클립보드 입력")
+                        Text(L("클립보드 입력"))
                     }
                 }
                 .buttonStyle(WidePillStyle(kind: .secondary, height: 40))
                 .fixedSize(horizontal: true, vertical: false)
-                .accessibilityLabel("클립보드를 아이폰에 입력")
-                .help("클립보드의 영문·숫자·기호를 아이폰에 타이핑해요 (\((settings.hotkeys[.sendClipboard] ?? Hotkey.defaults[.sendClipboard]!).display))")
+                .accessibilityLabel(L("클립보드를 아이폰에 입력"))
+                .help(L("클립보드의 영문·숫자·기호를 아이폰에 타이핑해요 (\((settings.hotkeys[.sendClipboard] ?? Hotkey.defaults[.sendClipboard]!).display))"))
             }
             Button { menuOpen.toggle() } label: {
                 HStack(spacing: 6) {
@@ -999,7 +1012,7 @@ struct ConnectedPanel: View {
                 }
             }
             .buttonStyle(WidePillStyle(kind: .plain, height: 40))
-            .accessibilityLabel("기기 선택, \(model.connectedName ?? deviceWord) 연결됨")
+            .accessibilityLabel(L("기기 선택, \(model.connectedName ?? deviceWord) 연결됨"))
         }
     }
 
@@ -1010,24 +1023,24 @@ struct ConnectedPanel: View {
 
     private var deviceMenu: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MenuRow(check: true, title: model.connectedName ?? deviceWord, trailing: "연결됨", selected: true) {
+            MenuRow(check: true, title: model.connectedName ?? deviceWord, trailing: L("연결됨"), selected: true) {
                 menuOpen = false
             }
-            .accessibilityLabel("\(model.connectedName ?? deviceWord), 연결됨")
+            .accessibilityLabel(L("\(model.connectedName ?? deviceWord), 연결됨"))
             ForEach(others) { item in
-                MenuRow(check: false, title: item.name, trailing: "연결") {
+                MenuRow(check: false, title: item.name, trailing: L("연결", en: "Connect")) {
                     menuOpen = false
                     model.disconnect()
                     model.connect(address: item.address)
                 }
-                .accessibilityLabel("\(item.name)에 연결")
+                .accessibilityLabel(L("\(item.name)에 연결"))
             }
             Rectangle().fill(Color.lineSoft).frame(height: 1).padding(.vertical, 4)
-            MenuRow(title: "새 기기 페어링…") {
+            MenuRow(title: L("새 기기 페어링…")) {
                 menuOpen = false
                 model.openOnboarding(at: .pairing)
             }
-            MenuRow(title: "연결 끊기") {
+            MenuRow(title: L("연결 끊기")) {
                 menuOpen = false
                 model.disconnectByUser()
             }
@@ -1038,7 +1051,7 @@ struct ConnectedPanel: View {
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1))
         .shadow(color: .black.opacity(0.16), radius: 15, y: 8)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("기기 선택")
+        .accessibilityLabel(L("기기 선택"))
     }
 }
 
@@ -1090,7 +1103,7 @@ struct LayoutSummary: View {
                 Text(title(placement)).font(Typo.font(13, .semibold)).lineLimit(1).truncationMode(.middle)
                 Text(subtitle(placement)).font(Typo.secondary).foregroundStyle(Color.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(placement == nil ? "배치 정하기 >" : "배치 변경 >") { model.openSettings(.layout) }
+                Button(placement == nil ? L("배치 정하기 >") : L("배치 변경 >")) { model.openSettings(.layout) }
                     .buttonStyle(LinkButtonStyle(size: 12))
                     .padding(.top, 2)
             }
@@ -1101,13 +1114,13 @@ struct LayoutSummary: View {
 
     private func title(_ p: Placement?) -> String {
         if let p { return p.label }
-        return settings.phoneLayout == nil ? "아이폰 자리를 정하지 않았어요" : "저장한 모니터가 없어요"
+        return settings.phoneLayout == nil ? L("아이폰 자리를 정하지 않았어요") : L("저장한 모니터가 없어요")
     }
 
     private func subtitle(_ p: Placement?) -> String {
-        let count = "모니터 \(model.screens.count)대"
-        guard p != nil else { return "\(count) · 지금은 단축키로만 넘어가요" }
-        return settings.edgeEnabled ? "\(count) · 파란 구간에서 넘어가요" : "\(count) · 가장자리 전환이 꺼져 있어요"
+        let count = L("모니터 \(model.screens.count)대")
+        guard p != nil else { return L("\(count) · 지금은 단축키로만 넘어가요") }
+        return settings.edgeEnabled ? L("\(count) · 파란 구간에서 넘어가요") : L("\(count) · 가장자리 전환이 꺼져 있어요")
     }
 }
 

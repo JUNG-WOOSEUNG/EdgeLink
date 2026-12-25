@@ -56,4 +56,13 @@ import Testing
         let l = ReleaseNotes.lines("## 고친 것\n- 하나\n* 둘\n\n그냥 줄\n")
         #expect(l == [.heading("고친 것"), .bullet("하나"), .bullet("둘"), .text("그냥 줄")])
     }
+
+    @Test func picksNotesForLanguage() {
+        let body = "## 고친 것\n- 하나\n\n<!-- en -->\n\n## Fixed\n- One\n"
+        #expect(UpdateFeed.notes(body, for: .ko) == "## 고친 것\n- 하나")
+        #expect(UpdateFeed.notes(body, for: .en) == "## Fixed\n- One")
+        #expect(UpdateFeed.notes("## 고친 것", for: .en) == "## 고친 것")
+        #expect(UpdateFeed.notes("<!-- en -->\n## Fixed", for: .ko) == "## Fixed")
+        #expect(ReleaseNotes.lines("## 고친 것\n<!-- en -->\n## Fixed") == [.heading("고친 것"), .heading("Fixed")])
+    }
 }

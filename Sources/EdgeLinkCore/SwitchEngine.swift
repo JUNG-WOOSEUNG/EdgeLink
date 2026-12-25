@@ -337,9 +337,9 @@ public enum Calibration {
 
     /// (가로 이동 ÷ 화면 너비 + 세로 이동 ÷ 화면 높이) ÷ 2. 0.2 미만은 실패, 0.6~4.0으로 제한.
     public static func compute(dx: Double, dy: Double, width: Double, height: Double) -> Outcome {
-        guard width > 0, height > 0 else { return .failure("기기 화면 크기를 알 수 없어요") }
+        guard width > 0, height > 0 else { return .failure(L("기기 화면 크기를 알 수 없어요")) }
         let v = (dx / width + dy / height) / 2
-        guard v.isFinite, v >= minimumValid else { return .failure("포인터가 거의 움직이지 않았어요") }
+        guard v.isFinite, v >= minimumValid else { return .failure(L("포인터가 거의 움직이지 않았어요")) }
         return .success(min(max(v, range.lowerBound), range.upperBound))
     }
 }

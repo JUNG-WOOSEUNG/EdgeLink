@@ -18,6 +18,8 @@ cp "$BINDIR/EdgeLink" "$APP/Contents/MacOS/EdgeLink"
 cp "$BINDIR/edgelink-hid" "$APP/Contents/MacOS/edgelink-hid"
 cp Sources/EdgeLink/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# 화면 문구: macOS 언어가 한국어면 코드의 한국어 원문, 아니면 en.lproj의 영어 (EdgeLinkCore/Localization.swift)
+cp -R Resources/en.lproj Resources/ko.lproj "$APP/Contents/Resources/"
 
 ID=${EDGELINK_SIGN_ID:-}
 if [ -z "$ID" ] && security find-certificate -c "EdgeLink Dev" >/dev/null 2>&1; then ID="EdgeLink Dev"; fi

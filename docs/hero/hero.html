@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- README 대표 이미지 (1400×760, 2배로 찍어 2800×1520). scripts/make-hero.sh가 찍는다.
+     hero.html?screens=<docs/screens 안 폴더> 로 설정 창(settings-layout)과 팝오버(popover-connected-phone) 캡처를 고른다. -->
+<html><head><meta charset="utf-8"><style>
+  html, body { margin: 0; width: 1400px; height: 760px; overflow: hidden; background: transparent; }
+  .bg { position: absolute; inset: 0; border-radius: 26px; overflow: hidden;
+        background: linear-gradient(100deg, #0096E3 0%, #037ABD 50%, #075F97 100%); }
+  img { position: absolute; display: block; }
+  .settings { left: 90px; top: 60px; width: 860px; border-radius: 18px 18px 0 0;
+              box-shadow: 0 18px 50px rgba(0, 30, 60, .35), 0 0 0 .5px rgba(0, 0, 0, .15); }
+  .popover { left: 942px; top: 105px; width: 360px; border-radius: 18px;
+             box-shadow: 0 18px 50px rgba(0, 30, 60, .4), 0 0 0 .5px rgba(0, 0, 0, .15); }
+</style></head><body>
+  <div class="bg">
+    <img class="settings" id="s">
+    <img class="popover" id="p">
+  </div>
+  <script>
+    const dir = new URLSearchParams(location.search).get('screens') || '.';
+    document.getElementById('s').src = `../screens/${dir}/settings-layout.png`;
+    document.getElementById('p').src = `../screens/${dir}/popover-connected-phone.png`;
+  </script>
+</body></html>

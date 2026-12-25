@@ -27,11 +27,11 @@ extension Snapshot {
         model.debugSetConnection(.idle)
         save("popover-disconnected", PopoverView(preview: PopoverPreview(state: .disconnected)))
         save("popover-no-device", PopoverView(preview: PopoverPreview(state: .disconnected, noDevice: true)))
-        model.debugSetConnection(.failed(message: "인터럽트 채널 열기 실패 (0xe00002bc)"))
+        model.debugSetConnection(.failed(message: L("인터럽트 채널 열기 실패 (0xe00002bc)")))
         save("popover-failed", PopoverView(preview: PopoverPreview(state: .disconnected)))
-        model.debugSetConnection(.failed(message: "인터럽트 채널 열기 실패 (0xe00002bc)"), failureStreak: 3)
+        model.debugSetConnection(.failed(message: L("인터럽트 채널 열기 실패 (0xe00002bc)")), failureStreak: 3)
         save("popover-failed-repeated", PopoverView(preview: PopoverPreview(state: .disconnected)))
-        model.debugSetConnection(.failed(message: "제어 채널(0x11) 실패: 일반 오류"), keyboardPairing: true)
+        model.debugSetConnection(.failed(message: L("제어 채널(0x11) 실패: 일반 오류")), keyboardPairing: true)
         save("popover-failed-keyboard", PopoverView(preview: PopoverPreview(state: .disconnected)))
         model.debugSetConnection(.idle)
         model.debugSetConnection(.connecting)
@@ -40,7 +40,7 @@ extension Snapshot {
         save("popover-problem-bluetooth", PopoverView(preview: PopoverPreview(state: .problem(.bluetoothOff))))
         save("popover-problem-policy", PopoverView(preview: PopoverPreview(state: .problem(.policy(.inputMonitoring)))))
 
-        model.debugSetConnection(.connected(name: "지민의 iPhone 16 Pro"))
+        model.debugSetConnection(.connected(name: L("지민의 iPhone 16 Pro")))
         model.controlMode = .mac
         save("popover-connected-mac", PopoverView(preview: PopoverPreview(state: .connected)))
         // 새 버전이 있을 때 맨 위 한 줄
@@ -54,34 +54,34 @@ extension Snapshot {
 
         // 확인 창
         let h = DialogHandle()
-        save("dialog-connection-request", ConnectionRequestView(name: "지민의 iPhone", address: "a4:83:5c:12:34:56", handle: h))
+        save("dialog-connection-request", ConnectionRequestView(name: L("지민의 iPhone"), address: "a4:83:5c:12:34:56", handle: h))
         save("dialog-clipboard", ClipboardConfirmView(sendable: 38, skipped: 6, handle: h,
-                                                       previewText: "meeting-room-3F · pw: Abc!2345 회의실 3층"))
+                                                       previewText: L("meeting-room-3F · pw: Abc!2345 회의실 3층")))
         save("dialog-shortcut-conflict", ShortcutConflictView(action: .toggleRemote,
                                                               hotkey: Hotkey(keyCode: 0x31, modifiers: Hotkey.control | Hotkey.option),
-                                                              conflictsWith: "입력 소스 전환", handle: h))
+                                                              conflictsWith: L("입력 소스 전환"), handle: h))
         save("dialog-reset-pairing", ResetPairingView(handle: h))
-        model.updater.debugSetAvailable(ReleaseInfo(version: "0.4.0", notes: "## 고친 것\n- 아이폰 블루투스를 껐다 켠 뒤 다시 연결되는 동안 메뉴 막대가 멈추던 문제\n- 홈 화면이 두 장씩 넘어가던 문제",
+        model.updater.debugSetAvailable(ReleaseInfo(version: "0.4.0", notes: L("## 고친 것\n- 아이폰 블루투스를 껐다 켠 뒤 다시 연결되는 동안 메뉴 막대가 멈추던 문제\n- 홈 화면이 두 장씩 넘어가던 문제"),
                                                     dmgURL: URL(string: "https://example.com/EdgeLink.dmg")!, pageURL: URL(string: "https://example.com")))
         save("dialog-update", UpdateView(updater: model.updater, handle: h))
         save("dialog-support-qr", SupportQRView(link: SupportLinks.kakaoPay, handle: h))
         model.updater.debugSetIdle()
         save("dialog-connection-log", ConnectionLogView(handle: h, fixedLines: [
-            "10:20:01.120 [INFO] SDP 레코드 등록됨",
-            "10:20:01.480 [INFO] 지민의 iPhone 16 Pro에 연결 중…",
-            "10:20:02.002 [ERROR] 연결 실패: PSM 0x11, 0xe00002bc",
-            "10:20:17.010 [INFO] 15초 뒤 다시 시도",
-            "10:20:17.300 [INFO] 지민의 iPhone 16 Pro에 연결 중…",
-            "10:20:18.044 [WARN] 쓰기 지연 62ms",
-            "10:20:18.210 [INFO] 채널 2개 열림 · 연결됨 (a4:83:5c:12:34:56)",
-            "10:21:40.501 [INFO] → 아이폰 조작 (LG UltraFine 오른쪽)",
-            "10:22:05.877 [INFO] ← Mac 조작",
+            L("10:20:01.120 [INFO] SDP 레코드 등록됨"),
+            L("10:20:01.480 [INFO] 지민의 iPhone 16 Pro에 연결 중…"),
+            L("10:20:02.002 [ERROR] 연결 실패: PSM 0x11, 0xe00002bc"),
+            L("10:20:17.010 [INFO] 15초 뒤 다시 시도"),
+            L("10:20:17.300 [INFO] 지민의 iPhone 16 Pro에 연결 중…"),
+            L("10:20:18.044 [WARN] 쓰기 지연 62ms"),
+            L("10:20:18.210 [INFO] 채널 2개 열림 · 연결됨 (a4:83:5c:12:34:56)"),
+            L("10:21:40.501 [INFO] → 아이폰 조작 (LG UltraFine 오른쪽)"),
+            L("10:22:05.877 [INFO] ← Mac 조작"),
         ]))
         let phases: [(String, CalibrationSession.Phase)] = [
             ("intro", .intro(note: nil)),
             ("measuring", .measuring(dx: 742, dy: 1580)),
             ("done", .done(old: 2.0, new: 2.12)),
-            ("failed", .failed(title: "움직인 양이 너무 적어요", reason: "아이폰 포인터를 오른쪽 아래 끝까지 옮기기 전에 클릭한 것 같아요.")),
+            ("failed", .failed(title: L("움직인 양이 너무 적어요"), reason: L("아이폰 포인터를 오른쪽 아래 끝까지 옮기기 전에 클릭한 것 같아요."))),
         ]
         for (name, phase) in phases {
             save("dialog-calibration-\(name)", CalibrationView(session: CalibrationSession(model: model, phase: phase), handle: h))

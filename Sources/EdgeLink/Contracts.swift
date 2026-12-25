@@ -1,3 +1,4 @@
+import EdgeLinkCore
 import Foundation
 
 // 여러 파일이 같이 쓰는 약속. 전환(InputRouter), 확인 창(DialogPresenter), 설정 창(SettingsWindowController)이
@@ -35,11 +36,11 @@ enum ReturnReason: Equatable {
     /// 사용자에게 보여줄 알림 (nil이면 알리지 않음)
     var toast: String? {
         switch self {
-        case .secureInput: return "Mac에서 비밀번호 입력이 시작돼서 Mac으로 돌아왔어요"
-        case .screenLocked: return "화면이 잠겨서 Mac으로 돌아왔어요"
-        case .tapDisabled, .transportStalled: return "연결이 잠깐 멈춰서 Mac으로 돌아왔어요"
-        case .disconnected: return "아이폰 연결이 끊겨서 돌아왔어요"
-        case .permissionLost: return "권한이 꺼져서 돌아왔어요"
+        case .secureInput: return L("Mac에서 비밀번호 입력이 시작돼서 Mac으로 돌아왔어요")
+        case .screenLocked: return L("화면이 잠겨서 Mac으로 돌아왔어요")
+        case .tapDisabled, .transportStalled: return L("연결이 잠깐 멈춰서 Mac으로 돌아왔어요")
+        case .disconnected: return L("아이폰 연결이 끊겨서 돌아왔어요")
+        case .permissionLost: return L("권한이 꺼져서 돌아왔어요")
         default: return nil
         }
     }
@@ -101,11 +102,11 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .general: return "일반"
-        case .layout: return "배치"
-        case .input: return "입력"
-        case .connection: return "연결"
-        case .about: return "정보"
+        case .general: return L("일반")
+        case .layout: return L("배치")
+        case .input: return L("입력")
+        case .connection: return L("연결")
+        case .about: return L("정보")
         }
     }
 }

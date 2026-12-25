@@ -1,4 +1,5 @@
 import AppKit
+import EdgeLinkCore
 import SwiftUI
 
 /// 설정 창 860×640, 탭 5개 (캔버스 3-1, 3-2)
@@ -27,7 +28,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
                 .environmentObject(model.settings)
                 .environmentObject(model.permissions)
                 .environmentObject(model.devices)
-            let w = makeWindow(root, size: NSSize(width: 860, height: 640), title: "EdgeLink 설정", toolbar: true)
+            let w = makeWindow(root, size: NSSize(width: 860, height: 640), title: L("EdgeLink 설정"), toolbar: true)
             window = w
         }
         NSApp.activate(ignoringOtherApps: true)
@@ -184,7 +185,7 @@ struct SettingsSidebar: View {
                 }
                 .buttonStyle(.plain)
                 .focusable(false)
-                .accessibilityLabel("\(t.title) 설정")
+                .accessibilityLabel(L("\(t.title) 설정"))
                 .accessibilityAddTraits(t == tab ? .isSelected : [])
             }
             Spacer()
@@ -364,7 +365,7 @@ struct SettingsSwitchStyle: ToggleStyle {
             withAnimation(.easeOut(duration: 0.15)) { configuration.isOn.toggle() }
         }
         .accessibilityElement()
-        .accessibilityValue(on ? "켜짐" : "꺼짐")
+        .accessibilityValue(on ? L("켜짐") : L("꺼짐"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { if isEnabled { configuration.isOn.toggle() } }
     }

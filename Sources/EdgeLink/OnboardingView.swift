@@ -8,14 +8,14 @@ enum OnboardingStep: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .welcome: return "시작"
-        case .permissions: return "Mac 권한"
-        case .pairing: return "아이폰 연결"
+        case .welcome: return L("시작")
+        case .permissions: return L("Mac 권한")
+        case .pairing: return L("아이폰 연결")
         case .assistiveTouch: return "AssistiveTouch"
-        case .test: return "연결 확인"
-        case .layout: return "배치"
-        case .practice: return "연습"
-        case .done: return "완료"
+        case .test: return L("연결 확인")
+        case .layout: return L("배치")
+        case .practice: return L("연습")
+        case .done: return L("완료")
         }
     }
 
@@ -70,7 +70,7 @@ struct OnboardingView: View {
 struct StepIndicator: View {
     let current: Int
     /// 팝오버 "설정 중" 카드도 이 묶음으로 센다
-    static let labels = ["Mac 권한", "아이폰 연결", "배치", "연습"]
+    static let labels = [L("Mac 권한"), L("아이폰 연결"), L("배치"), L("연습")]
     private var labels: [String] { Self.labels }
 
     var body: some View {
@@ -88,7 +88,7 @@ struct StepIndicator: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(current + 1)/4단계 \(labels[current])")
+        .accessibilityLabel(L("\(current + 1)/4단계 \(labels[current])"))
     }
 }
 
@@ -115,7 +115,7 @@ struct BackButton: View {
     @EnvironmentObject var model: AppModel
     let to: OnboardingStep
     var body: some View {
-        Button("이전") { model.onboardingPage = to }.buttonStyle(TextLinkStyle())
+        Button(L("이전")) { model.onboardingPage = to }.buttonStyle(TextLinkStyle())
     }
 }
 
@@ -147,16 +147,16 @@ struct WelcomeStep: View {
             VStack(spacing: Space.xxl) {
                 WelcomeArt()
                 VStack(spacing: Space.m) {
-                    Text("Mac 키보드·트랙패드로 아이폰까지").font(Typo.font(28, .heavy))
-                    Text("커서를 화면 끝으로 밀면 아이폰으로 넘어가요.\n아이폰엔 아무것도 설치하지 않아요.")
+                    Text(L("Mac 키보드·트랙패드로 아이폰까지")).font(Typo.font(28, .heavy))
+                    Text(L("커서를 화면 끝으로 밀면 아이폰으로 넘어가요.\n아이폰엔 아무것도 설치하지 않아요."))
                         .font(Typo.font(15, .regular)).foregroundStyle(Color.textSecondary)
                         .multilineTextAlignment(.center).lineSpacing(4)
                 }
                 // 카드마다 설명은 한 줄 (두 줄로 넘어가 마지막 줄에 한 단어만 남지 않게)
                 HStack(spacing: Space.l) {
-                    feature("블루투스·입력 권한 3가지", "아이폰 조작에 필요해요")
-                    feature("아이폰 연결", "블루투스 페어링 한 번이면 돼요")
-                    feature("배치와 연습", "위치를 정하고 넘어가 봐요")
+                    feature(L("블루투스·입력 권한 3가지"), L("아이폰 조작에 필요해요"))
+                    feature(L("아이폰 연결"), L("블루투스 페어링 한 번이면 돼요"))
+                    feature(L("배치와 연습"), L("위치를 정하고 넘어가 봐요"))
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -164,9 +164,9 @@ struct WelcomeStep: View {
             .frame(maxHeight: .infinity)
 
             Footer {
-                Text("약 3분 걸려요").font(Typo.secondary).foregroundStyle(Color.textSecondary)
+                Text(L("약 3분 걸려요")).font(Typo.secondary).foregroundStyle(Color.textSecondary)
             } trailing: {
-                Button("시작하기") { model.complete(.welcome) }
+                Button(L("시작하기")) { model.complete(.welcome) }
                     .buttonStyle(PillButtonStyle(height: 40))
                     .keyboardShortcut(.defaultAction)
             }
@@ -229,9 +229,9 @@ struct PermissionsStep: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Space.l) {
-                StepHeader(title: "Mac 권한 3가지를 허용해 주세요",
-                           message: "허용하면 자동으로 확인돼요.",
-                           info: "시스템 설정에서 켜면 1초 안에 알아채요. 앱을 다시 켤 필요는 없어요.")
+                StepHeader(title: L("Mac 권한 3가지를 허용해 주세요"),
+                           message: L("허용하면 자동으로 확인돼요."),
+                           info: L("시스템 설정에서 켜면 1초 안에 알아채요. 앱을 다시 켤 필요는 없어요."))
                 VStack(spacing: 0) {
                     ForEach(Permissions.Kind.allCases) { kind in
                         row(kind)
@@ -243,8 +243,8 @@ struct PermissionsStep: View {
                 HStack(alignment: .center, spacing: Space.xs) {
                     Image(systemName: "lock").font(.system(size: 12, weight: .medium))
                         .padding(.trailing, Space.xs)
-                    Text("입력 내용은 저장하거나 인터넷으로 보내지 않아요.")
-                    InfoTip("아이폰을 조작하는 동안에만 키 입력과 커서 움직임을 블루투스로 아이폰에 전달해요.")
+                    Text(L("입력 내용은 저장하거나 인터넷으로 보내지 않아요."))
+                    InfoTip(L("아이폰을 조작하는 동안에만 키 입력과 커서 움직임을 블루투스로 아이폰에 전달해요."))
                 }
                 .font(Typo.secondary).foregroundStyle(Color.textSecondary)
             }
@@ -254,7 +254,7 @@ struct PermissionsStep: View {
             Footer {
                 BackButton(to: .welcome)
             } trailing: {
-                Button(permissions.allGranted ? "다음" : "권한을 허용하면 넘어가요") { model.complete(.permissions) }
+                Button(permissions.allGranted ? L("다음") : L("권한을 허용하면 넘어가요")) { model.complete(.permissions) }
                     .buttonStyle(PillButtonStyle(height: 40))
                     .disabled(!permissions.allGranted)
                     .keyboardShortcut(.defaultAction)
@@ -292,7 +292,7 @@ struct PermissionsStep: View {
                 }
                 Spacer()
                 if granted {
-                    Label("허용됨", systemImage: "checkmark")
+                    Label(L("허용됨"), systemImage: "checkmark")
                         .font(Typo.bodyBold).foregroundStyle(Color.successText)
                 } else {
                     Button(cta(kind)) { permissions.request(kind) }
@@ -310,16 +310,16 @@ struct PermissionsStep: View {
     }
 
     private func cta(_ kind: Permissions.Kind) -> String {
-        if kind == .bluetooth { return permissions.bluetooth == .denied ? "설정 열기" : "허용" }
-        return "설정 열기"
+        if kind == .bluetooth { return permissions.bluetooth == .denied ? L("설정 열기") : L("허용") }
+        return L("설정 열기")
     }
 
     /// 60초가 지나도 안 켜질 때 (회사 정책)
     private var adminHelp: some View {
         HStack(spacing: Space.xs) {
-            Text("켜지지 않나요?")
-            InfoTip("회사에서 관리하는 Mac이라면 관리자가 권한을 막아 두었을 수 있어요. 복사한 내용을 관리자에게 보내 허용을 요청하세요.")
-            Button(copied ? "복사했어요" : "관리자에게 보낼 내용 복사") {
+            Text(L("켜지지 않나요?"))
+            InfoTip(L("회사에서 관리하는 Mac이라면 관리자가 권한을 막아 두었을 수 있어요. 복사한 내용을 관리자에게 보내 허용을 요청하세요."))
+            Button(copied ? L("복사했어요") : L("관리자에게 보낼 내용 복사")) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(Permissions.adminRequestText, forType: .string)
                 copied = true
@@ -334,10 +334,10 @@ struct PermissionsStep: View {
         InfoBox {
             VStack(alignment: .leading, spacing: Space.xs) {
                 HStack(spacing: Space.xs) {
-                    Text("블루투스를 허용하지 않았어요").font(Typo.font(12, .bold)).foregroundStyle(Color.brandStrong)
-                    InfoTip("켜면 자동으로 다음 권한으로 넘어가요.")
+                    Text(L("블루투스를 허용하지 않았어요")).font(Typo.font(12, .bold)).foregroundStyle(Color.brandStrong)
+                    InfoTip(L("켜면 자동으로 다음 권한으로 넘어가요."))
                 }
-                Text("시스템 설정 › \("개인정보 보호 및 보안".nonBreaking) › Bluetooth에서 EdgeLink를 켜 주세요.")
+                Text(L("시스템 설정 › \(L("개인정보 보호 및 보안").nonBreaking) › Bluetooth에서 EdgeLink를 켜 주세요."))
                     .font(Typo.secondary).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                 if permissions.waitingTooLong { adminHelp }
             }
@@ -351,19 +351,19 @@ struct PermissionsStep: View {
                 SettingsMiniArt(title: kind.title)
                 VStack(alignment: .leading, spacing: Space.xs) {
                     HStack(spacing: Space.xs) {
-                        Text("시스템 설정이 열렸어요").font(Typo.font(12, .bold)).foregroundStyle(Color.brandStrong)
-                        InfoTip("목록에 EdgeLink가 없으면 목록 아래 + 버튼으로 EdgeLink를 추가하세요.")
+                        Text(L("시스템 설정이 열렸어요")).font(Typo.font(12, .bold)).foregroundStyle(Color.brandStrong)
+                        InfoTip(L("목록에 EdgeLink가 없으면 목록 아래 + 버튼으로 EdgeLink를 추가하세요."))
                     }
-                    Text("목록에서 EdgeLink를 켜 주세요.")
+                    Text(L("목록에서 EdgeLink를 켜 주세요."))
                         .font(Typo.secondary).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                     if kind == .inputMonitoring {
                         // macOS는 입력 모니터링을 켜면 다시 열기를 권하지만, EdgeLink는 1초 안에 알아챈다
-                        Text("macOS가 ‘종료 후 다시 열기’를 물으면 ‘나중에’를 눌러도 돼요.")
+                        Text(L("macOS가 ‘종료 후 다시 열기’를 물으면 ‘나중에’를 눌러도 돼요."))
                             .font(Typo.secondary).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                     }
                     HStack(spacing: 6) {
                         Spinner(size: 10)
-                        Text("허용되길 기다리는 중")
+                        Text(L("허용되길 기다리는 중"))
                     }
                     .font(Typo.secondary).foregroundStyle(Color.textSecondary)
                     if permissions.waitingTooLong { adminHelp }
@@ -389,7 +389,7 @@ struct SettingsMiniArt: View {
             }
             HStack(spacing: 6) {
                 RoundedRectangle(cornerRadius: 4).fill(Color(hex: 0xD9D9D9)).frame(width: 14, height: 14)
-                Text("다른 앱").font(Typo.font(11, .regular)).foregroundStyle(Color.textDecor)
+                Text(L("다른 앱")).font(Typo.font(11, .regular)).foregroundStyle(Color.textDecor)
                 Spacer()
                 Capsule().fill(Color(hex: 0xD9D9D9)).frame(width: 24, height: 14)
             }
@@ -414,9 +414,9 @@ struct PairingStep: View {
             HStack(alignment: .top, spacing: Space.xxl) {
                 VStack(alignment: .leading, spacing: Space.l) {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        Text("아이폰과 블루투스로 연결해요").font(Typo.onboardingTitle).lineSpacing(2)
-                        (Text("아이폰에서 ") + Text("설정 › Bluetooth".nonBreaking).bold().foregroundColor(.textPrimary)
-                         + Text(" 화면을 열어 두면 오른쪽 목록에 나타나요."))
+                        Text(L("아이폰과 블루투스로 연결해요")).font(Typo.onboardingTitle).lineSpacing(2)
+                        (Text(L("아이폰에서 ")) + Text(L("설정 › Bluetooth").nonBreaking).bold().foregroundColor(.textPrimary)
+                         + Text(L(" 화면을 열어 두면 오른쪽 목록에 나타나요.")))
                             .font(Typo.body).foregroundStyle(Color.textSecondary).lineSpacing(3)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -428,7 +428,7 @@ struct PairingStep: View {
                 VStack(alignment: .leading, spacing: Space.m) {
                     HStack(spacing: Space.s) {
                         if devices.searching { Spinner(size: 12) }
-                        Text(devices.searching ? "근처 기기 찾는 중" : "기기 목록")
+                        Text(devices.searching ? L("근처 기기 찾는 중") : L("기기 목록"))
                     }
                     .font(Typo.font(12, .semibold)).foregroundStyle(Color.textSecondary)
 
@@ -438,12 +438,12 @@ struct PairingStep: View {
                         // macOS가 자기 "연결 요청" 창을 띄우기도 해서(번호가 앱에 안 올 때) Mac 쪽도 누르라고 알린다
                         InfoBox {
                             VStack(alignment: .leading, spacing: Space.xs) {
-                                Text("Mac과 아이폰 양쪽에서 확인해 주세요").font(Typo.bodyBold).foregroundStyle(Color.brandStrong)
+                                Text(L("Mac과 아이폰 양쪽에서 확인해 주세요")).font(Typo.bodyBold).foregroundStyle(Color.brandStrong)
                                 Group {
                                     if let code = pairingCode {
-                                        Text("두 화면에 ") + Text(Self.format(code)).fontWeight(.heavy) + Text("이 같게 보이면 아이폰에서 ‘페어링’을 누르세요.")
+                                        Text(L("두 화면에 ")) + Text(Self.format(code)).fontWeight(.heavy) + Text(L("이 같게 보이면 아이폰에서 ‘페어링’을 누르세요."))
                                     } else {
-                                        Text("두 화면의 번호가 같으면 Mac의 ‘연결 요청’ 창에서 ‘연결’을, 아이폰에서 ‘페어링’을 누르세요.")
+                                        Text(L("두 화면의 번호가 같으면 Mac의 ‘연결 요청’ 창에서 ‘연결’을, 아이폰에서 ‘페어링’을 누르세요."))
                                     }
                                 }
                                 .font(Typo.secondary).lineSpacing(3)
@@ -458,9 +458,9 @@ struct PairingStep: View {
                         VStack(alignment: .leading, spacing: Space.xs) {
                             Text(ConnectionError(message).friendly).font(Typo.font(12, .semibold)).foregroundStyle(Color.dangerText)
                             HStack(spacing: Space.xs) {
-                                Text("다시 ‘연결’을 눌러 보세요.")
+                                Text(L("다시 ‘연결’을 눌러 보세요."))
                                     .font(Typo.secondary).foregroundStyle(Color.textSecondary)
-                                InfoTip("계속 안 되면 아이폰 설정 › Bluetooth에서 이 Mac을 ‘이 기기 지우기’ 한 뒤 다시 연결하세요.")
+                                InfoTip(L("계속 안 되면 아이폰 설정 › Bluetooth에서 이 Mac을 ‘이 기기 지우기’ 한 뒤 다시 연결하세요."))
                             }
                         }
                     }
@@ -470,18 +470,18 @@ struct PairingStep: View {
                             withAnimation(.easeOut(duration: 0.15)) { showHelp.toggle() }
                         } label: {
                             HStack(spacing: 4) {
-                                Text("목록에 아이폰이 없나요?")
+                                Text(L("목록에 아이폰이 없나요?"))
                                 Image(systemName: showHelp ? "chevron.up" : "chevron.down").font(.system(size: 9, weight: .bold))
                             }
                         }
                         .buttonStyle(TextLinkStyle(color: .brandText))
                         if showHelp {
                             VStack(alignment: .leading, spacing: 4) {
-                                helpLine("아이폰 블루투스를 켜고 설정 › Bluetooth 화면을 열어 두세요.")
-                                helpLine("예전에 연결했던 Mac이라면 아이폰에서 이 Mac을 ‘이 기기 지우기’ 한 뒤 다시 시도하세요.")
-                                helpLine("다른 Mac에서 EdgeLink를 쓰고 있다면 그쪽 연결을 먼저 끊어 주세요.")
+                                helpLine(L("아이폰 블루투스를 켜고 설정 › Bluetooth 화면을 열어 두세요."))
+                                helpLine(L("예전에 연결했던 Mac이라면 아이폰에서 이 Mac을 ‘이 기기 지우기’ 한 뒤 다시 시도하세요."))
+                                helpLine(L("다른 Mac에서 EdgeLink를 쓰고 있다면 그쪽 연결을 먼저 끊어 주세요."))
                                 if devices.items.contains(where: { $0.kind == .pad }) {
-                                    helpLine("아이패드는 유니버설 컨트롤·Sidecar와 같이 쓰면 겹칠 수 있어요.")
+                                    helpLine(L("아이패드는 유니버설 컨트롤·Sidecar와 같이 쓰면 겹칠 수 있어요."))
                                 }
                             }
                         }
@@ -495,7 +495,7 @@ struct PairingStep: View {
             Footer {
                 BackButton(to: .permissions)
             } trailing: {
-                Button(model.isConnected ? "다음" : "연결하면 넘어가요") { model.complete(.pairing) }
+                Button(model.isConnected ? L("다음") : L("연결하면 넘어가요")) { model.complete(.pairing) }
                     .buttonStyle(PillButtonStyle(height: 40))
                     .disabled(!model.isConnected)
                     .keyboardShortcut(.defaultAction)
@@ -535,8 +535,8 @@ struct PairingStep: View {
         if devices.items.isEmpty {
             Card {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("아직 찾은 기기가 없어요").font(Typo.itemTitle)
-                    Text("아이폰에서 설정 › Bluetooth 화면을 열고 잠시 기다려 주세요.")
+                    Text(L("아직 찾은 기기가 없어요")).font(Typo.itemTitle)
+                    Text(L("아이폰에서 설정 › Bluetooth 화면을 열고 잠시 기다려 주세요."))
                         .font(Typo.secondary).foregroundStyle(Color.textSecondary)
                 }
             }
@@ -579,30 +579,31 @@ struct DeviceRow: View {
     }
 
     private var status: (text: String, color: Color) {
-        if connectedHere { return ("연결됨 · 기본 기기로 저장했어요", .successText) }
+        if connectedHere { return (L("연결됨 · 기본 기기로 저장했어요"), .successText) }
         if model.connectingAddress == item.address {
             switch model.connection {
-            case .pairing: return ("페어링 확인 중…", .brandText)
-            case .connecting: return ("연결 중…", .brandText)
-            case .failed: return ("연결 실패", .dangerText)
+            case .pairing: return (L("페어링 확인 중…"), .brandText)
+            case .connecting: return (L("연결 중…"), .brandText)
+            case .failed: return (L("연결 실패"), .dangerText)
             default: break
             }
         }
         // 처음 연결하면 아이폰에 번호 확인 창이 뜬다 (누르기 전에 알려서 아이폰을 들고 있게)
-        return (item.paired ? "페어링됨" : "처음 연결 · 아이폰에 확인 창이 떠요", .textSecondary)
+        return (item.paired ? L("페어링됨") : L("처음 연결 · 아이폰에 확인 창이 떠요"), .textSecondary)
     }
 
     @ViewBuilder private var trailing: some View {
         if connectedHere {
             Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.successText)
-                .accessibilityLabel("연결됨")
+                .accessibilityLabel(L("연결됨"))
         } else if model.connectingAddress == item.address, model.connection == .connecting || isPairing {
             Spinner(size: 16)
         } else {
-            Button("연결") { model.connect(address: item.address) }
+            // "연결" 키는 단계 이름·설정 탭(Connection)으로 쓰여서 버튼은 따로
+            Button(L("연결", en: "Connect")) { model.connect(address: item.address) }
                 .buttonStyle(PillButtonStyle(kind: item.kind == .phone ? .primary : .plain, height: 34))
                 .disabled(busy)
-                .accessibilityLabel("\(item.name) 연결")
+                .accessibilityLabel(L("\(item.name) 연결"))
         }
     }
 
@@ -630,9 +631,9 @@ struct PhoneBluetoothArt: View {
                     .background(RoundedRectangle(cornerRadius: 8).fill(.white))
                     if let code {
                         VStack(spacing: 4) {
-                            Text("블루투스 페어링 요청").font(Typo.font(9, .bold))
+                            Text(L("블루투스 페어링 요청")).font(Typo.font(9, .bold))
                             Text(PairingStep.format(code)).font(Typo.font(12, .heavy))
-                            Text("페어링").font(Typo.font(9, .bold)).foregroundStyle(Color(hex: 0x0077B6))
+                            Text(L("페어링")).font(Typo.font(9, .bold)).foregroundStyle(Color(hex: 0x0077B6))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(8)
@@ -660,21 +661,21 @@ struct AssistiveTouchStep: View {
     @AppStorage("assistiveTouchConfirmed") private var checked = false
 
     private let path: [(title: String, parent: String, row: String, toggle: Bool)] = [
-        ("설정 열기", "홈 화면", "설정", false),
-        ("손쉬운 사용", "설정", "손쉬운 사용", false),
-        ("터치", "손쉬운 사용", "터치", false),
-        ("AssistiveTouch 켜기", "터치", "AssistiveTouch", true),
+        (L("설정 열기"), L("홈 화면"), L("설정"), false),
+        (L("손쉬운 사용"), L("설정"), L("손쉬운 사용"), false),
+        (L("터치"), L("손쉬운 사용"), L("터치"), false),
+        (L("AssistiveTouch 켜기"), L("터치"), "AssistiveTouch", true),
     ]
 
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Space.l) {
-                StepHeader(title: "아이폰에서 마우스 커서를 켜 주세요",
-                           message: "아이폰은 AssistiveTouch를 켜야 마우스 커서가 보여요.",
-                           info: "키보드는 이 설정 없이도 돼요. AssistiveTouch는 화면에 회색 동그라미 버튼이 보이면 켜진 거예요.")
+                StepHeader(title: L("아이폰에서 마우스 커서를 켜 주세요"),
+                           message: L("아이폰은 AssistiveTouch를 켜야 마우스 커서가 보여요."),
+                           info: L("키보드는 이 설정 없이도 돼요. AssistiveTouch는 화면에 회색 동그라미 버튼이 보이면 켜진 거예요."))
                 if isPad {
                     InfoBox {
-                        Text("아이패드는 마우스 커서가 기본으로 보여서 이 단계를 건너뛰어도 돼요.")
+                        Text(L("아이패드는 마우스 커서가 기본으로 보여서 이 단계를 건너뛰어도 돼요."))
                             .font(Typo.secondary).foregroundStyle(Color.brandStrong)
                     }
                 }
@@ -682,10 +683,10 @@ struct AssistiveTouchStep: View {
                     ForEach(path.indices, id: \.self) { i in pathCard(i) }
                 }
                 // 다음 배치 단계의 "아이폰 방향"과 맞게: 세워 쓸 때만 회전 잠금
-                tip("lock.rotation", "아이폰을 세워 쓴다면 화면 회전 잠금을 켜 두세요.",
-                    info: "화면이 돌아가면 커서가 Mac으로 돌아오는 위치가 어긋나요.")
+                tip("lock.rotation", L("아이폰을 세워 쓴다면 화면 회전 잠금을 켜 두세요."),
+                    info: L("화면이 돌아가면 커서가 Mac으로 돌아오는 위치가 어긋나요."))
                 Toggle(isOn: $checked) {
-                    Text("아이폰에서 AssistiveTouch를 켰어요").font(Typo.font(14, .semibold))
+                    Text(L("아이폰에서 AssistiveTouch를 켰어요")).font(Typo.font(14, .semibold))
                 }
                 .toggleStyle(BoxCheckboxStyle())
             }
@@ -696,7 +697,7 @@ struct AssistiveTouchStep: View {
                 BackButton(to: .pairing)
             } trailing: {
                 // 꺼져 있을 땐 버튼 이름이 이유를 말한다
-                Button(checked || isPad ? "다음" : "켰으면 체크해 주세요") { model.complete(.assistiveTouch) }
+                Button(checked || isPad ? L("다음") : L("켰으면 체크해 주세요")) { model.complete(.assistiveTouch) }
                     .buttonStyle(PillButtonStyle(height: 40))
                     .disabled(!(checked || isPad))
                     .keyboardShortcut(.defaultAction)
@@ -768,24 +769,24 @@ struct TestStep: View {
             HStack(alignment: .top, spacing: Space.xxl) {
                 PhoneCircleArt()
                 VStack(alignment: .leading, spacing: Space.l) {
-                    StepHeader(title: "아이폰 화면을 보세요",
-                               message: "EdgeLink가 아이폰 커서를 원 모양으로 움직이고 있어요. 커서가 보이나요?")
+                    StepHeader(title: L("아이폰 화면을 보세요"),
+                               message: L("EdgeLink가 아이폰 커서를 원 모양으로 움직이고 있어요. 커서가 보이나요?"))
                     if !model.isConnected {
-                        Notice(title: "아이폰 연결이 끊겼어요.", message: "연결되면 커서를 다시 움직여요.")
+                        Notice(title: L("아이폰 연결이 끊겼어요."), message: L("연결되면 커서를 다시 움직여요."))
                         HStack(spacing: Space.m) {
-                            Button("다시 연결") {
+                            Button(L("다시 연결")) {
                                 if let a = settings.lastDeviceAddress { model.connect(address: a) }
                             }
                             .buttonStyle(PillButtonStyle(height: 36))
                             .disabled(settings.lastDeviceAddress == nil || model.connection == .connecting)
                             // 다시 연결도 실패하면 페어링부터 다시
                             if case .failed = model.connection {
-                                Button("아이폰 연결 단계로 돌아가기") { model.onboardingPage = .pairing }
+                                Button(L("아이폰 연결 단계로 돌아가기")) { model.onboardingPage = .pairing }
                                     .buttonStyle(TextLinkStyle(color: .brandText))
                             }
                         }
                         if case .failed = model.connection {
-                            Text("계속 안 되면 아이폰 설정 › Bluetooth에서 이 Mac을 지운 뒤 다시 페어링하세요.")
+                            Text(L("계속 안 되면 아이폰 설정 › Bluetooth에서 이 Mac을 지운 뒤 다시 페어링하세요."))
                                 .font(Typo.secondary).foregroundStyle(Color.textSecondary).lineSpacing(3)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -793,7 +794,7 @@ struct TestStep: View {
                         troubleCard
                     } else {
                         // "보여요"는 아래쪽 기본 버튼으로
-                        Button("안 보여요") { trouble = true }
+                        Button(L("안 보여요")) { trouble = true }
                             .buttonStyle(PillButtonStyle(kind: .plain, height: 40))
                     }
                     // 연결이 끊겼을 땐 할 일을 하나로 (다시 연결)
@@ -801,14 +802,14 @@ struct TestStep: View {
                         GrayCard(padding: 0) {
                             VStack(alignment: .leading, spacing: Space.s) {
                                 HStack(spacing: Space.xs) {
-                                    Text("키보드도 시험해 볼까요? (선택)").font(Typo.font(12, .bold))
-                                    InfoTip("아이폰 키보드가 한국어면 ‘EdgeLink’가 한글 자모로 들어가는데, 그래도 성공이에요.")
+                                    Text(L("키보드도 시험해 볼까요? (선택)")).font(Typo.font(12, .bold))
+                                    InfoTip(L("아이폰 키보드가 한국어면 ‘EdgeLink’가 한글 자모로 들어가는데, 그래도 성공이에요."))
                                 }
-                                Text("아이폰 메모 앱의 입력 칸을 누른 뒤 아래 버튼을 누르면 ‘EdgeLink’가 입력돼요.")
+                                Text(L("아이폰 메모 앱의 입력 칸을 누른 뒤 아래 버튼을 누르면 ‘EdgeLink’가 입력돼요."))
                                     .font(Typo.secondary).foregroundStyle(Color.textSecondary).lineSpacing(3)
                                     .fixedSize(horizontal: false, vertical: true)
                                 HStack(spacing: Space.s) {
-                                    Button(typed ? "다시 입력해 보기" : "아이폰에 입력해 보기") {
+                                    Button(typed ? L("다시 입력해 보기") : L("아이폰에 입력해 보기")) {
                                         model.stopCircle()
                                         circlePaused = true
                                         model.type("EdgeLink")
@@ -816,7 +817,7 @@ struct TestStep: View {
                                     }
                                     .buttonStyle(PillButtonStyle(kind: .secondary, height: 32))
                                     if circlePaused {
-                                        Button("커서 다시 움직이기") {
+                                        Button(L("커서 다시 움직이기")) {
                                             model.startCircle()
                                             circlePaused = false
                                         }
@@ -824,7 +825,7 @@ struct TestStep: View {
                                     }
                                 }
                                 if circlePaused {
-                                    Text("입력하는 동안 커서를 멈췄어요.").font(Typo.caption).foregroundStyle(Color.textSecondary)
+                                    Text(L("입력하는 동안 커서를 멈췄어요.")).font(Typo.caption).foregroundStyle(Color.textSecondary)
                                 }
                             }
                             .padding(.horizontal, Space.l).padding(.vertical, Space.m)
@@ -839,7 +840,7 @@ struct TestStep: View {
                 BackButton(to: .assistiveTouch)
             } trailing: {
                 // 자동으로 넘어가지 않는다: 커서를 봤으면 직접 누른다
-                Button(model.isConnected ? "네, 커서가 보여요" : "연결되면 넘어가요") { model.complete(.test) }
+                Button(model.isConnected ? L("네, 커서가 보여요") : L("연결되면 넘어가요")) { model.complete(.test) }
                     .buttonStyle(PillButtonStyle(height: 40))
                     .disabled(!model.isConnected)
                     .keyboardShortcut(.defaultAction)
@@ -852,18 +853,18 @@ struct TestStep: View {
     private var troubleCard: some View {
         Card {
             VStack(alignment: .leading, spacing: Space.s) {
-                Text("이것부터 확인해 보세요").font(Typo.bodyBold)
-                check(1, "아이폰 잠금을 풀고 홈 화면을 띄워 두세요.")
-                check(2, "AssistiveTouch가 켜져 있는지 확인하세요. 화면에 회색 동그라미 버튼이 보이면 켜진 거예요.")
-                check(3, "아이폰 설정 › Bluetooth에서 이 Mac이 ‘연결됨’인지 확인하세요.")
+                Text(L("이것부터 확인해 보세요")).font(Typo.bodyBold)
+                check(1, L("아이폰 잠금을 풀고 홈 화면을 띄워 두세요."))
+                check(2, L("AssistiveTouch가 켜져 있는지 확인하세요. 화면에 회색 동그라미 버튼이 보이면 켜진 거예요."))
+                check(3, L("아이폰 설정 › Bluetooth에서 이 Mac이 ‘연결됨’인지 확인하세요."))
                 HStack(spacing: Space.s) {
-                    Button("다시 움직이기") {
+                    Button(L("다시 움직이기")) {
                         model.startCircle()
                         circlePaused = false
                         trouble = false
                     }
                     .buttonStyle(PillButtonStyle(height: 36))
-                    Button("AssistiveTouch 안내 다시 보기") { model.onboardingPage = .assistiveTouch }
+                    Button(L("AssistiveTouch 안내 다시 보기")) { model.onboardingPage = .assistiveTouch }
                         .buttonStyle(PillButtonStyle(kind: .plain, height: 36))
                 }
                 .padding(.top, Space.xs)
@@ -896,7 +897,7 @@ struct PhoneCircleArt: View {
                         .offset(x: 35 * cos(angle), y: 35 * sin(angle))
                     VStack {
                         Spacer()
-                        Text("커서가 원을 그려요").font(Typo.font(10, .regular)).foregroundStyle(Color.white.opacity(0.8))
+                        Text(L("커서가 원을 그려요")).font(Typo.font(10, .regular)).foregroundStyle(Color.white.opacity(0.8))
                             .padding(.bottom, 30)
                     }
                 }
@@ -924,15 +925,15 @@ struct LayoutStep: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Space.m) {
-                StepHeader(title: "아이폰을 어디에 두셨나요?", message: "실제로 놓은 위치를 골라 주세요.")
+                StepHeader(title: L("아이폰을 어디에 두셨나요?"), message: L("실제로 놓은 위치를 골라 주세요."))
                 ArrangementView(screens: model.screens, placements: placements, selected: selected, landscape: settings.profile.landscape)
                     .frame(height: 196)
 
                 if placements.isEmpty {
                     // 설정 › 배치와 같은 회복 방법: 디스플레이 설정 열기, 그동안은 단축키로 계속
-                    Notice(title: "놓을 수 있는 가장자리가 없어요.",
-                           message: "디스플레이 설정에서 모니터 배치를 바꿔 주세요. 그동안은 단축키로만 넘어가요.")
-                    Button("디스플레이 설정 열기") {
+                    Notice(title: L("놓을 수 있는 가장자리가 없어요."),
+                           message: L("디스플레이 설정에서 모니터 배치를 바꿔 주세요. 그동안은 단축키로만 넘어가요."))
+                    Button(L("디스플레이 설정 열기")) {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension")!)
                     }
                     .buttonStyle(PillButtonStyle(kind: .plain, height: 32))
@@ -948,14 +949,14 @@ struct LayoutStep: View {
                 }
                 if let s = selected, let conflict = Layout.conflict(s) {
                     // 메뉴 막대 쪽이면 Dock 이야기는 맞지 않는다
-                    Notice(title: conflict, message: s.edge == .top ? "조금 더 길게 밀어야 넘어가요." : "조금 더 길게 밀어야 넘어가요. Dock을 옆으로 옮기면 더 편해요.")
+                    Notice(title: conflict, message: s.edge == .top ? L("조금 더 길게 밀어야 넘어가요.") : L("조금 더 길게 밀어야 넘어가요. Dock을 옆으로 옮기면 더 편해요."))
                 }
                 VStack(alignment: .leading, spacing: Space.xs) {
                     HStack(spacing: Space.m) {
                         // 돌아오는 위치 계산에 아이폰 화면 크기가 필요하다. 기기 이름으로 알면 묻지 않는다.
                         if showModelPicker {
-                            Text("어떤 아이폰인가요?").font(Typo.body).foregroundStyle(Color.textSecondary)
-                            Picker("어떤 아이폰인가요?", selection: Binding(get: { settings.profile.model }, set: { m in
+                            Text(L("어떤 아이폰인가요?")).font(Typo.body).foregroundStyle(Color.textSecondary)
+                            Picker(L("어떤 아이폰인가요?"), selection: Binding(get: { settings.profile.model }, set: { m in
                                 settings.profile.model = m
                                 settings.profile.manual = true
                             })) {
@@ -966,12 +967,12 @@ struct LayoutStep: View {
                             Spacer()
                         }
                         HStack(spacing: Space.xs) {
-                            Text("아이폰 방향").font(Typo.body).foregroundStyle(Color.textSecondary)
-                            InfoTip("실제로 놓은 방향을 고르면 Mac으로 돌아오는 위치가 맞아요.")
+                            Text(L("아이폰 방향")).font(Typo.body).foregroundStyle(Color.textSecondary)
+                            InfoTip(L("실제로 놓은 방향을 고르면 Mac으로 돌아오는 위치가 맞아요."))
                         }
-                        Picker("방향", selection: $settings.profile.landscape) {
-                            Text("세로").tag(false)
-                            Text("가로").tag(true)
+                        Picker(L("방향"), selection: $settings.profile.landscape) {
+                            Text(L("세로")).tag(false)
+                            Text(L("가로")).tag(true)
                         }
                         .pickerStyle(.segmented)
                         .controlSize(.large)
@@ -988,7 +989,7 @@ struct LayoutStep: View {
                 BackButton(to: .test)
             } trailing: {
                 // 놓을 자리가 없으면 막지 않고 단축키로 계속한다
-                Button(placements.isEmpty ? "단축키로 계속하기" : "다음") {
+                Button(placements.isEmpty ? L("단축키로 계속하기") : L("다음")) {
                     if let s = selected {
                         settings.phoneLayout = PhoneLayout(screenID: s.screen.id, edge: s.edge, offset: s.passage.start)
                     }
@@ -1008,7 +1009,7 @@ struct LayoutStep: View {
 
     /// 모니터가 하나면 "화면 오른쪽"처럼 가장자리만
     private func label(_ p: Placement) -> String {
-        Set(placements.map(\.screen.id)).count > 1 ? p.label : "화면 \(p.edge.label)"
+        Set(placements.map(\.screen.id)).count > 1 ? p.label : L("화면 \(p.edge.label)")
     }
 
     private func reload() {
@@ -1112,7 +1113,7 @@ struct ArrangementView: View {
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.line, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .accessibilityElement()
-        .accessibilityLabel(selected.map { "배치도: \($0.label)" } ?? "배치도")
+        .accessibilityLabel(selected.map { L("배치도: \($0.label)") } ?? L("배치도"))
     }
 
     private var uniqueScreens: [ScreenInfo] {
@@ -1179,23 +1180,23 @@ struct PracticeStep: View {
         VStack(spacing: 0) {
             // 그림은 화면 가운데에 떠 있지 않게 미션 목록 옆에 붙인다
             VStack(alignment: .leading, spacing: Space.l) {
-                StepHeader(title: "직접 넘어가 볼까요?",
-                           message: "하나씩 해 보면 자동으로 체크돼요. 이 창은 그대로 두고 해 보세요.")
+                StepHeader(title: L("직접 넘어가 볼까요?"),
+                           message: L("하나씩 해 보면 자동으로 체크돼요. 이 창은 그대로 두고 해 보세요."))
             HStack(alignment: .top, spacing: Space.xxl) {
                 VStack(alignment: .leading, spacing: Space.l) {
                     VStack(spacing: 0) {
-                        mission(1, .go, "아이폰으로 넘어가기", "\(placementLabel) 끝에서 커서를 꾹 밀어요")
+                        mission(1, .go, L("아이폰으로 넘어가기"), L("\(placementLabel) 끝에서 커서를 꾹 밀어요"))
                         Rectangle().fill(Color.lineSoft).frame(height: 1)
-                        mission(2, .back, "Mac으로 돌아오기", "아이폰 화면 \(returnEdge) 끝으로 커서를 꾹 밀어요")
+                        mission(2, .back, L("Mac으로 돌아오기"), L("아이폰 화면 \(returnEdge) 끝으로 커서를 꾹 밀어요"))
                         Rectangle().fill(Color.lineSoft).frame(height: 1)
-                        mission(3, .hotkey, "단축키로 전환하기", "\(toggleKey)를 눌러요. 어디서든 바로 넘어가요")
+                        mission(3, .hotkey, L("단축키로 전환하기"), L("\(toggleKey)를 눌러요. 어디서든 바로 넘어가요"))
                     }
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.line, lineWidth: 1))
                     // Mac으로 돌아와 본 뒤에만 한 줄로 (대부분은 필요 없다)
                     if done.contains(.back), model.isConnected {
                         HStack(spacing: Space.xs) {
-                            Text("돌아온 위치가 커서와 다르면").foregroundStyle(Color.textSecondary)
-                            Button("위치 맞추기") { model.present(.calibration) }
+                            Text(L("돌아온 위치가 커서와 다르면")).foregroundStyle(Color.textSecondary)
+                            Button(L("위치 맞추기")) { model.present(.calibration) }
                                 .buttonStyle(LinkButtonStyle(size: 12))
                         }
                         .font(Typo.secondary)
@@ -1215,10 +1216,10 @@ struct PracticeStep: View {
             } trailing: {
                 // 같은 일을 하는 버튼은 하나로: 남은 미션이 있으면 보조 "건너뛰기", 다 하면 기본 "다음"
                 if done.count < 3 {
-                    Button("건너뛰기") { model.complete(.practice) }
+                    Button(L("건너뛰기")) { model.complete(.practice) }
                         .buttonStyle(PillButtonStyle(kind: .plain, height: 40))
                 } else {
-                    Button("다음") { model.complete(.practice) }
+                    Button(L("다음")) { model.complete(.practice) }
                         .buttonStyle(PillButtonStyle(height: 40))
                         .keyboardShortcut(.defaultAction)
                 }
@@ -1238,7 +1239,7 @@ struct PracticeStep: View {
     private var toggleKey: String { (settings.hotkeys[.toggleRemote] ?? Hotkey.defaults[.toggleRemote]!).display }
 
     private var current: Placement? { model.currentPlacement }
-    private var placementLabel: String { current?.label ?? "모니터 오른쪽" }
+    private var placementLabel: String { current?.label ?? L("모니터 오른쪽") }
     private var returnEdge: String { (current?.edge ?? .right).returnLabel }
 
     private func mission(_ n: Int, _ key: PracticeMission, _ title: String, _ hint: String) -> some View {
@@ -1289,7 +1290,7 @@ struct PushArt: View {
                     .offset(x: phoneX, y: 44)
             }
             .frame(width: 200, height: 200, alignment: .topLeading)
-            Text("파란 구간에서 바깥쪽으로\n꾹 밀어 보세요").font(Typo.secondary).foregroundStyle(Color.textSecondary)
+            Text(L("파란 구간에서 바깥쪽으로\n꾹 밀어 보세요")).font(Typo.secondary).foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center).lineSpacing(3)
                 // 그림 아래 빈 칸(40)을 줄여 설명이 그림에 붙게
                 .padding(.top, -Space.xl)
@@ -1313,23 +1314,23 @@ struct DoneStep: View {
                     Circle().fill(Color.success).frame(width: 48, height: 48)
                         .overlay(Image(systemName: "checkmark").font(.system(size: 20, weight: .heavy)).foregroundStyle(.white))
                     VStack(alignment: .leading, spacing: Space.xs) {
-                        Text("준비 끝났어요").font(Typo.font(24, .heavy))
-                        Text("이제 커서를 밀기만 하면 아이폰으로 넘어가요.").font(Typo.body).foregroundStyle(Color.textSecondary)
+                        Text(L("준비 끝났어요")).font(Typo.font(24, .heavy))
+                        Text(L("이제 커서를 밀기만 하면 아이폰으로 넘어가요.")).font(Typo.body).foregroundStyle(Color.textSecondary)
                     }
                 }
                 HStack(spacing: Space.m) {
-                    summary("권한", permissions.allGranted ? "3가지 모두 허용" : "꺼진 권한이 있어요")
-                    summary("기기", settings.lastDeviceName ?? "연결된 기기 없음")
-                    summary("위치", model.currentPlacement?.label ?? "정하지 않음")
+                    summary(L("권한"), permissions.allGranted ? L("3가지 모두 허용") : L("꺼진 권한이 있어요"))
+                    summary(L("기기", en: "Device"), settings.lastDeviceName ?? L("연결된 기기 없음"))
+                    summary(L("위치"), model.currentPlacement?.label ?? L("정하지 않음"))
                 }
                 VStack(alignment: .leading, spacing: Space.s) {
-                    Text("기억해 두면 좋은 단축키").font(Typo.font(12, .semibold)).foregroundStyle(Color.textSecondary)
+                    Text(L("기억해 두면 좋은 단축키")).font(Typo.font(12, .semibold)).foregroundStyle(Color.textSecondary)
                     VStack(spacing: 0) {
-                        shortcut("Mac ↔ 아이폰 전환", keys(.toggleRemote))
+                        shortcut(HotkeyAction.toggleRemote.label, keys(.toggleRemote))
                         Rectangle().fill(Color.lineSoft).frame(height: 1)
-                        shortcut("클립보드 보내기", keys(.sendClipboard))
+                        shortcut(HotkeyAction.sendClipboard.label, keys(.sendClipboard))
                         Rectangle().fill(Color.lineSoft).frame(height: 1)
-                        shortcut("가장자리 전환 켜기/끄기", keys(.toggleEdge))
+                        shortcut(HotkeyAction.toggleEdge.label, keys(.toggleEdge))
                     }
                     .padding(.horizontal, Space.l)
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.line, lineWidth: 1))
@@ -1337,7 +1338,7 @@ struct DoneStep: View {
                 HStack(spacing: Space.l) {
                     HStack(spacing: Space.s) {
                         MenuBarMiniArt()
-                        Text("설정은 메뉴 막대 아이콘에서 바꿀 수 있어요.")
+                        Text(L("설정은 메뉴 막대 아이콘에서 바꿀 수 있어요."))
                             .font(Typo.secondary).foregroundStyle(Color.textSecondary)
                     }
                     Spacer()
@@ -1345,7 +1346,7 @@ struct DoneStep: View {
                         model.setLoginItem(on)
                         loginOn = model.loginItemEnabled
                     })) {
-                        Text("로그인할 때 자동 실행").font(Typo.font(13, .semibold))
+                        Text(L("로그인할 때 자동 실행")).font(Typo.font(13, .semibold))
                     }
                     .toggleStyle(.switch)
                     .tint(Color.brand)
@@ -1358,7 +1359,7 @@ struct DoneStep: View {
             Footer {
                 BackButton(to: .practice)
             } trailing: {
-                Button("EdgeLink 사용하기") { model.finishOnboarding() }
+                Button(L("EdgeLink 사용하기")) { model.finishOnboarding() }
                     .buttonStyle(PillButtonStyle(height: 40))
                     .keyboardShortcut(.defaultAction)
             }
@@ -1413,13 +1414,13 @@ struct KeyboardPairingHelp: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             HStack(spacing: Space.xs) {
-                Text("아이폰에서 이 Mac을 키보드로 연결해 주세요").font(Typo.font(12, .semibold)).foregroundStyle(Color.dangerText)
-                InfoTip("같은 Apple 계정의 아이폰은 iCloud로 처음부터 ‘페어링됨’으로 보이지만, 키보드·마우스로 페어링된 건 아니에요. 아이폰에서 한 번 연결해 주면 그다음부턴 자동으로 붙어요. Mac의 Bluetooth 설정을 열어 두면 아이폰 목록에 이 Mac이 더 빨리 나타나요.")
+                Text(L("아이폰에서 이 Mac을 키보드로 연결해 주세요")).font(Typo.font(12, .semibold)).foregroundStyle(Color.dangerText)
+                InfoTip(L("같은 Apple 계정의 아이폰은 iCloud로 처음부터 ‘페어링됨’으로 보이지만, 키보드·마우스로 페어링된 건 아니에요. 아이폰에서 한 번 연결해 주면 그다음부턴 자동으로 붙어요. Mac의 Bluetooth 설정을 열어 두면 아이폰 목록에 이 Mac이 더 빨리 나타나요."))
             }
-            Text("아이폰 설정 › Bluetooth › ‘다른 기기’에서 이 Mac을 누르세요.".keepingWords)
+            Text(L("아이폰 설정 › Bluetooth › ‘다른 기기’에서 이 Mac을 누르세요.").keepingWords)
                 .font(Typo.secondary).foregroundStyle(Color.textSecondary).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Mac Bluetooth 설정 열기") { model.openMacBluetoothSettings() }
+            Button(L("Mac Bluetooth 설정 열기")) { model.openMacBluetoothSettings() }
                 .buttonStyle(PillButtonStyle(kind: .secondary, height: 30))
         }
     }

@@ -17,7 +17,7 @@ public struct GapMeter {
         }
 
         public var description: String {
-            count == 0 ? "없음" : String(format: "%d개 · 간격 평균 %.1fms · 최대 %.1fms · 30ms 넘음 %d번", count, averageMs, maxMs, longGaps)
+            count == 0 ? L("없음") : L("\(count)개 · 간격 평균 \(String(format: "%.1f", averageMs))ms · 최대 \(String(format: "%.1f", maxMs))ms · 30ms 넘음 \(longGaps)번")
         }
     }
 

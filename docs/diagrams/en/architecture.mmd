@@ -1,0 +1,11 @@
+flowchart TB
+    Input["Keyboard · Trackpad"] --> Tap
+    subgraph App["EdgeLink.app — menu bar app"]
+        Tap["Event tap (CGEventTap)"] --> Router["InputRouter<br/>edge detection · switching"]
+        Router -->|"Controlling Mac"| Pass["Passed through to Mac"]
+        Router -->|"Controlling iPhone"| Conv["Converted to HID reports<br/>keyboard · mouse · media keys"]
+        UI["Popover · Settings · Dialogs"] -.->|"settings · state"| Router
+    end
+    Conv -->|"pipe · non-blocking"| Helper["edgelink-hid<br/>Bluetooth helper process<br/>report writes · connection"]
+    Helper --> BT["IOBluetooth<br/>L2CAP 0x11 control<br/>L2CAP 0x13 interrupt"]
+    BT -->|"Bluetooth Classic HID"| Phone["iPhone<br/>AssistiveTouch pointer"]

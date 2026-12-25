@@ -1,4 +1,5 @@
 import AppKit
+import EdgeLinkCore
 import SwiftUI
 
 /// 단축키를 기록하는 중인지. 기록하는 동안은 ⌘, 같은 앱 단축키를 받지 않고,
@@ -52,23 +53,23 @@ enum SystemShortcuts {
 
     /// com.apple.symbolichotkeys 번호와 macOS 기본값. 사용자가 바꿨거나 껐으면 그 값을 따른다.
     private static let symbolic: [(id: Int, name: String, keyCode: UInt16, modifiers: UInt64)] = [
-        (60, "입력 소스 전환", 0x31, Hotkey.control),                       // ⌃Space 이전 입력 소스
-        (61, "입력 소스 전환", 0x31, Hotkey.control | Hotkey.option),       // ⌃⌥Space 다음 입력 소스
+        (60, L("입력 소스 전환"), 0x31, Hotkey.control),                       // ⌃Space 이전 입력 소스
+        (61, L("입력 소스 전환"), 0x31, Hotkey.control | Hotkey.option),       // ⌃⌥Space 다음 입력 소스
         (32, "Mission Control", 0x7E, Hotkey.control),                      // ⌃↑
-        (33, "앱 윈도우", 0x7D, Hotkey.control),                             // ⌃↓
-        (79, "왼쪽 공간으로 이동", 0x7B, Hotkey.control),                    // ⌃←
-        (81, "오른쪽 공간으로 이동", 0x7C, Hotkey.control),                  // ⌃→
+        (33, L("앱 윈도우"), 0x7D, Hotkey.control),                             // ⌃↓
+        (79, L("왼쪽 공간으로 이동"), 0x7B, Hotkey.control),                    // ⌃←
+        (81, L("오른쪽 공간으로 이동"), 0x7C, Hotkey.control),                  // ⌃→
         (64, "Spotlight", 0x31, Hotkey.command),                            // ⌘Space
-        (65, "Finder 검색", 0x31, Hotkey.option | Hotkey.command),          // ⌥⌘Space
-        (28, "화면 캡처", 0x14, Hotkey.shift | Hotkey.command),             // ⇧⌘3
-        (30, "화면 캡처", 0x15, Hotkey.shift | Hotkey.command),             // ⇧⌘4
-        (184, "화면 캡처", 0x17, Hotkey.shift | Hotkey.command),            // ⇧⌘5
+        (65, L("Finder 검색"), 0x31, Hotkey.option | Hotkey.command),          // ⌥⌘Space
+        (28, L("화면 캡처"), 0x14, Hotkey.shift | Hotkey.command),             // ⇧⌘3
+        (30, L("화면 캡처"), 0x15, Hotkey.shift | Hotkey.command),             // ⇧⌘4
+        (184, L("화면 캡처"), 0x17, Hotkey.shift | Hotkey.command),            // ⇧⌘5
     ]
 
     /// 바꿀 수 없는 시스템 단축키
     private static let fixed: [Entry] = [
-        Entry(name: "앱 전환", hotkey: Hotkey(keyCode: 0x30, modifiers: Hotkey.command)),               // ⌘Tab
-        Entry(name: "화면 잠금", hotkey: Hotkey(keyCode: 0x0C, modifiers: Hotkey.control | Hotkey.command)), // ⌃⌘Q
+        Entry(name: L("앱 전환"), hotkey: Hotkey(keyCode: 0x30, modifiers: Hotkey.command)),               // ⌘Tab
+        Entry(name: L("화면 잠금"), hotkey: Hotkey(keyCode: 0x0C, modifiers: Hotkey.control | Hotkey.command)), // ⌃⌘Q
     ]
 
     /// 지금 켜져 있는 시스템 단축키
@@ -94,7 +95,7 @@ enum SystemShortcuts {
     static func conflict(_ hotkey: Hotkey) -> String? {
         let mods = hotkey.modifiers & Hotkey.all
         if NSWorkspace.shared.isVoiceOverEnabled, mods == Hotkey.control | Hotkey.option {
-            return "VoiceOver 조작키"
+            return L("VoiceOver 조작키")
         }
         return current().first { $0.hotkey.keyCode == hotkey.keyCode && $0.hotkey.modifiers & Hotkey.all == mods }?.name
     }
@@ -140,8 +141,8 @@ struct HotkeyRecorderRow: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help("기본값으로 되돌리기")
-                    .accessibilityLabel("\(title) 단축키 기본값으로 되돌리기")
+                    .help(L("기본값으로 되돌리기"))
+                    .accessibilityLabel(L("\(title) 단축키 기본값으로 되돌리기"))
                 }
                 Button(action: toggleRecording) {
                     Text(buttonText)
@@ -155,17 +156,17 @@ struct HotkeyRecorderRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(title) 단축키")
+                .accessibilityLabel(L("\(title) 단축키"))
                 .accessibilityValue(accessibilityValue)
-                .accessibilityHint("누르고 새 조합을 입력하세요. Esc는 취소예요.")
+                .accessibilityHint(L("누르고 새 조합을 입력하세요. Esc는 취소예요."))
                 .contextMenu {
-                    Button("기본값으로", action: resetToDefault)
+                    Button(L("기본값으로"), action: resetToDefault)
                         .disabled(hotkey == Hotkey.defaults[action])
                 }
             }
             switch phase {
             case .recording:
-                Text("⌃ ⌥ ⇧ ⌘ 중 하나 이상과 함께 누르세요 · Esc 취소")
+                Text(L("⌃ ⌥ ⇧ ⌘ 중 하나 이상과 함께 누르세요 · Esc 취소"))
                     .font(Typo.secondary)
                     .foregroundStyle(noModifierHint ? Color.dangerText : .textSecondary)
             case let .rejected(_, message):
@@ -202,7 +203,7 @@ struct HotkeyRecorderRow: View {
     private var buttonText: String {
         switch phase {
         case .idle: return hotkey.display
-        case let .recording(held): return held == 0 ? "키를 누르세요…" : Hotkey.modifierSymbols(held) + "…"
+        case let .recording(held): return held == 0 ? L("키를 누르세요…") : Hotkey.modifierSymbols(held) + "…"
         case let .rejected(attempt, _): return attempt.display
         }
     }
@@ -210,7 +211,7 @@ struct HotkeyRecorderRow: View {
     private var accessibilityValue: String {
         switch phase {
         case .idle: return hotkey.spoken
-        case .recording: return "기록 중"
+        case .recording: return L("기록 중")
         case let .rejected(attempt, message): return "\(attempt.spoken), \(message)"
         }
     }
@@ -274,14 +275,14 @@ struct HotkeyRecorderRow: View {
         if candidate == hotkey { return stop(keep: .idle) }
         // 안전 조합은 아이폰 조작 중 늘 Mac으로 돌아오는 데 쓰여서, 다른 동작에 주면 그 동작은 영영 동작하지 않는다
         if action != .toggleRemote, candidate == Hotkey.safetyCombo {
-            return stop(keep: .rejected(attempt: candidate, message: "Mac ↔ 아이폰 전환에 쓰는 조합이라 다른 동작에 쓸 수 없어요"))
+            return stop(keep: .rejected(attempt: candidate, message: L("Mac ↔ 아이폰 전환에 쓰는 조합이라 다른 동작에 쓸 수 없어요")))
         }
         if let other = HotkeyAction.allCases.first(where: { $0 != action && settings.hotkeys[$0] == candidate }) {
-            return stop(keep: .rejected(attempt: candidate, message: "‘\(other.label)’에서 이미 쓰는 조합이에요"))
+            return stop(keep: .rejected(attempt: candidate, message: L("‘\(other.label)’에서 이미 쓰는 조합이에요")))
         }
         if let system = SystemShortcuts.conflict(candidate) {
             // 저장하지 않고 확인 창에서 고르게 한다 ("그래도 쓰기"를 누르면 확인 창이 저장)
-            stop(keep: .rejected(attempt: candidate, message: "‘\(system)’과 겹쳐서 아직 저장하지 않았어요"))
+            stop(keep: .rejected(attempt: candidate, message: L("\(Josa.with("‘\(system)’")) 겹쳐서 아직 저장하지 않았어요")))
             model.present(.shortcutConflict(action: action, hotkey: candidate, conflictsWith: system))
             return
         }
@@ -310,7 +311,7 @@ extension Hotkey {
         if modifiers & Self.option != 0 { parts.append("Option") }
         if modifiers & Self.shift != 0 { parts.append("Shift") }
         if modifiers & Self.command != 0 { parts.append("Command") }
-        let arrows: [UInt16: String] = [0x7E: "위쪽 화살표", 0x7D: "아래쪽 화살표", 0x7B: "왼쪽 화살표", 0x7C: "오른쪽 화살표",
+        let arrows: [UInt16: String] = [0x7E: L("위쪽 화살표"), 0x7D: L("아래쪽 화살표"), 0x7B: L("왼쪽 화살표"), 0x7C: L("오른쪽 화살표"),
                                         0x24: "Return", 0x30: "Tab", 0x33: "Delete", 0x35: "Escape"]
         parts.append(arrows[keyCode] ?? Self.keyName(keyCode))
         return parts.joined(separator: " ")

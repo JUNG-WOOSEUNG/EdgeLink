@@ -37,7 +37,19 @@ public enum UpdateFeed {
         guard let link = asset?["browser_download_url"] as? String, let url = URL(string: link),
               !requireTrusted || isTrusted(url) else { return nil }
         let page = (obj["html_url"] as? String).flatMap(URL.init(string:)).flatMap { !requireTrusted || isTrusted($0) ? $0 : nil }
-        return ReleaseInfo(version: normalize(tag), notes: obj["body"] as? String ?? "", dmgURL: url, pageURL: page)
+        return ReleaseInfo(version: normalize(tag), notes: notes(obj["body"] as? String ?? "", for: Lang.current), dmgURL: url, pageURL: page)
+    }
+
+    /// 릴리스 설명을 한국어·영어로 나누는 표시. 한국어를 먼저 쓰고 이 줄 아래에 영어를 쓴다 (GitHub 화면에는 보이지 않는다).
+    public static let englishNotesMarker = "<!-- en -->"
+
+    /// 화면 언어에 맞는 쪽만. 표시가 없으면 전체 (예전 릴리스).
+    public static func notes(_ body: String, for lang: Lang) -> String {
+        guard let r = body.range(of: englishNotesMarker) else { return body }
+        let ko = body[..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+        let en = body[r.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+        // 한쪽이 비었으면 다른 쪽이라도
+        return (lang == .en ? en : ko).isEmpty ? (lang == .en ? ko : en) : (lang == .en ? en : ko)
     }
 
     /// 받거나 여는 주소는 https인 github.com만. (받은 앱은 서명으로 한 번 더 확인한다)
@@ -84,7 +96,8 @@ public enum ReleaseNotes {
     public static func lines(_ markdown: String) -> [Line] {
         markdown.components(separatedBy: .newlines).compactMap { raw in
             let s = raw.trimmingCharacters(in: .whitespaces)
-            guard !s.isEmpty else { return nil }
+            // HTML 주석(<!-- en --> 등)은 GitHub처럼 보이지 않게
+            guard !s.isEmpty, !s.hasPrefix("<!--") else { return nil }
             if s.hasPrefix("#") {
                 return .heading(String(s.drop { $0 == "#" }).trimmingCharacters(in: .whitespaces))
             }

@@ -14,7 +14,8 @@ struct Placement: Identifiable, Equatable {
     let edge: ScreenEdge
     let passage: EdgeSegment
     var id: String { "\(screen.id)-\(edge.rawValue)" }
-    var label: String { "\(screen.name) \(edge.label)" }
+    /// "내장 Retina 디스플레이 오른쪽" / 영어는 "Right of Built-in Retina Display"
+    var label: String { L("\(screen.name) \(edge.label)", en: "\(edge.label) of \(screen.name)") }
 }
 
 enum Layout {
@@ -29,7 +30,7 @@ enum Layout {
             let uuid = displayUUID(number)
             guard seen.insert(uuid).inserted else { return nil }
             let f = s.frame
-            return ScreenInfo(id: uuid, name: s.localizedName,
+            return ScreenInfo(id: uuid, name: Snapshot.displayName(s.localizedName),
                               frame: ScreenRect(x: f.minX, y: f.minY, width: f.width, height: f.height),
                               isMain: s == main)
         }
@@ -92,23 +93,23 @@ enum Layout {
 
     /// 이 자리가 Dock 또는 메뉴 막대와 같은 쪽인지. 같으면 더 길게 밀어야 넘어간다.
     static func conflict(_ p: Placement) -> String? {
-        if p.edge == .top { return "메뉴 막대와 같은 쪽이에요." }
+        if p.edge == .top { return L("메뉴 막대와 같은 쪽이에요.") }
         guard p.screen.isMain else { return nil }
         switch (dockSide, p.edge) {
-        case (.bottom, .bottom), (.left, .left), (.right, .right): return "Dock과 같은 쪽이에요."
+        case (.bottom, .bottom), (.left, .left), (.right, .right): return L("Dock과 같은 쪽이에요.")
         default: return nil
         }
     }
 }
 
 extension ScreenEdge {
-    /// 아이폰에서 Mac으로 돌아올 때 미는 아이폰 화면 쪽 ("아이폰 화면 왼쪽 끝으로 밀어요")
+    /// 아이폰에서 Mac으로 돌아올 때 미는 아이폰 화면 쪽 ("아이폰 화면 왼쪽 끝으로 밀어요"). 문장 가운데에 들어가서 영어는 소문자.
     var returnLabel: String {
         switch self {
-        case .right: return "왼쪽"
-        case .left: return "오른쪽"
-        case .top: return "아래쪽"
-        case .bottom: return "위쪽"
+        case .right: return L("왼쪽", en: "left")
+        case .left: return L("오른쪽", en: "right")
+        case .top: return L("아래쪽", en: "bottom")
+        case .bottom: return L("위쪽", en: "top")
         }
     }
 }

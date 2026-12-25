@@ -61,10 +61,10 @@ public final class BluetoothHID: NSObject {
 
         public var description: String {
             switch self {
-            case .bluetoothOff: return "Mac 블루투스가 꺼져 있어요"
-            case .sdpPublishFailed: return "SDP 레코드 등록 실패"
-            case .invalidAddress(let a): return "블루투스 주소 형식이 아니에요: \(a)"
-            case let .openFailed(stage, code): return "\(stage) 열기 실패 (\(BluetoothHID.describe(code)))"
+            case .bluetoothOff: return L("Mac 블루투스가 꺼져 있어요")
+            case .sdpPublishFailed: return L("SDP 레코드 등록 실패")
+            case .invalidAddress(let a): return L("블루투스 주소 형식이 아니에요: \(a)")
+            case let .openFailed(stage, code): return L("\(L(dynamic: stage)) 열기 실패 (\(BluetoothHID.describe(code)))")
             }
         }
     }
@@ -154,7 +154,7 @@ public final class BluetoothHID: NSObject {
         serviceRecord = record
         var handle: BluetoothSDPServiceRecordHandle = 0
         if record.getHandle(&handle) == kIOReturnSuccess { serviceRecordHandle = handle }
-        HIDLog.info("SDP 레코드 등록 (handle 0x\(String(serviceRecordHandle ?? 0, radix: 16)))")
+        HIDLog.info(L("SDP 레코드 등록 (handle 0x\(String(serviceRecordHandle ?? 0, radix: 16)))"))
     }
 
     public func removeServiceRecord() {
@@ -162,7 +162,7 @@ public final class BluetoothHID: NSObject {
         record.remove()
         serviceRecord = nil
         serviceRecordHandle = nil
-        HIDLog.info("SDP 레코드 삭제")
+        HIDLog.info(L("SDP 레코드 삭제"))
     }
 
     // MARK: 연결 (Mac → 아이폰)
@@ -180,7 +180,7 @@ public final class BluetoothHID: NSObject {
         userDisconnecting = false
         device = dev
         state = .connecting(address: dev.addressString ?? address)
-        HIDLog.info("연결 시작 → \(dev.nameOrAddress)")
+        HIDLog.info(L("연결 시작 → \(dev.nameOrAddress)"))
         connectGeneration += 1
         let gen = connectGeneration
         // 전체 시간 제한 (블루투스 스레드가 오래 막혀도 메인은 기다리지 않고, 시간이 지나면 이번 시도를 버린다)
@@ -209,10 +209,10 @@ public final class BluetoothHID: NSObject {
 
     private func openTimedOut(after seconds: TimeInterval) {
         guard case .connecting = state, device != nil else { return }
-        HIDLog.warn("연결이 \(Int(seconds))초 안에 되지 않았어요")
+        HIDLog.warn(L("연결이 \(Int(seconds))초 안에 되지 않았어요"))
         connectGeneration += 1  // 블루투스 스레드의 이번 시도 결과는 버린다
         // 실패로 끝내면 자동 재연결이 15초 → 1분 → 5분으로 다시 시도한다
-        fail(stage: "연결", code: kIOReturnTimeout)
+        fail(stage: LK("연결"), code: kIOReturnTimeout)
     }
 
     // 블루투스 스레드에서만. 단계마다 결과를 기다리고, 실패하면 연 것을 닫는다.
@@ -233,29 +233,29 @@ public final class BluetoothHID: NSObject {
         guard wanted() else { return }
         // 남아 있는 기본 연결 위에서는 채널이 열리지 않는 일이 있어서, 있으면 끊고 새로 맺는다
         if dev.isConnected() {
-            HIDLog.info("남아 있던 기본 연결을 끊고 새로 연결해요")
+            HIDLog.info(L("남아 있던 기본 연결을 끊고 새로 연결해요"))
             dev.closeConnection()
             Thread.sleep(forTimeInterval: 1.0)
         }
         // 인증(암호화)을 요구한다: 아이폰은 암호화된 연결에서만 HID 채널을 받는 것으로 보인다.
         // 요구하지 않으면 아이폰이 스스로 암호화했을 때만 붙고 아니면 0xE00002BC로 거절됐다 (들쭉날쭉했음)
         var r = dev.openConnection(nil, withPageTimeout: BluetoothHID.pageTimeout, authenticationRequired: true)
-        guard r == kIOReturnSuccess else { return failed("기기 연결", r) }
-        HIDLog.info("기기 연결됨 (baseband)")
+        guard r == kIOReturnSuccess else { return failed(LK("기기 연결"), r) }
+        HIDLog.info(L("기기 연결됨 (baseband)"))
         guard wanted() else { dev.closeConnection(); return }
 
-        HIDLog.info("제어 채널(0x11) 여는 중")
+        HIDLog.info(L("제어 채널(0x11) 여는 중"))
         var ctrl: IOBluetoothL2CAPChannel?
         r = dev.openL2CAPChannelSync(&ctrl, withPSM: BluetoothHID.controlPSM, delegate: self)
-        guard r == kIOReturnSuccess, let c = ctrl else { return failed("제어 채널(0x11)", r, close: [ctrl]) }
-        HIDLog.info("제어 채널(0x11) 열림")
+        guard r == kIOReturnSuccess, let c = ctrl else { return failed(LK("제어 채널(0x11)"), r, close: [ctrl]) }
+        HIDLog.info(L("제어 채널(0x11) 열림"))
         guard wanted() else { c.close(); dev.closeConnection(); return }
 
-        HIDLog.info("인터럽트 채널(0x13) 여는 중")
+        HIDLog.info(L("인터럽트 채널(0x13) 여는 중"))
         var intr: IOBluetoothL2CAPChannel?
         r = dev.openL2CAPChannelSync(&intr, withPSM: BluetoothHID.interruptPSM, delegate: self)
-        guard r == kIOReturnSuccess, let i = intr else { return failed("인터럽트 채널(0x13)", r, close: [intr, c]) }
-        HIDLog.info("인터럽트 채널(0x13) 열림")
+        guard r == kIOReturnSuccess, let i = intr else { return failed(LK("인터럽트 채널(0x13)"), r, close: [intr, c]) }
+        HIDLog.info(L("인터럽트 채널(0x13) 열림"))
 
         DispatchQueue.main.async {
             guard self.connectGeneration == gen, self.device === dev, case .connecting = self.state else {
@@ -272,14 +272,14 @@ public final class BluetoothHID: NSObject {
 
     @discardableResult
     private func fail(stage: String, code: IOReturn) -> HIDError {
-        HIDLog.error("\(stage) 실패: \(BluetoothHID.describe(code))")
+        HIDLog.error(L("\(L(dynamic: stage)) 실패: \(BluetoothHID.describe(code))"))
         // 채널을 열다 실패하면 블루투스 등록을 앱을 새로 켠 것처럼 되돌린 뒤 다시 시도한다.
         // (실기기: 아이폰 블루투스를 껐다 켠 뒤 재연결하면 채널이 계속 거절됐고, 앱을 다시 켜면 바로 붙었다.
         //  IOBluetooth가 예전 채널을 찾아 다시 쓰는 흔적이 스택에 있었다)
-        let stale = stage.contains("채널") && code == kIOReturnError && hadConnected
+        let stale = stage.contains("채널") && code == kIOReturnError && hadConnected  // l10n:ignore (stage는 한국어 식별자)
         if !userDisconnecting { teardown(reason: .openFailed(stage: stage, code: code)) }
         if stale {
-            HIDLog.warn("한 번 연결됐던 기기가 채널을 거절해요. 블루투스 도우미를 새로 띄워 상태를 비워요")
+            HIDLog.warn(L("한 번 연결됐던 기기가 채널을 거절해요. 블루투스 도우미를 새로 띄워 상태를 비워요"))
             delegate?.hidNeedsFreshProcess(self)
         }
         return .openFailed(stage: stage, code: code)
@@ -296,10 +296,10 @@ public final class BluetoothHID: NSObject {
                                                          direction: kIOBluetoothUserNotificationChannelDirectionIncoming) {
                 openNotifications.append(n)
             } else {
-                HIDLog.error("PSM 0x\(String(psm, radix: 16)) 수신 등록 실패")
+                HIDLog.error(L("PSM 0x\(String(psm, radix: 16)) 수신 등록 실패"))
             }
         }
-        HIDLog.info("아이폰의 연결을 기다려요 (PSM 0x11, 0x13)")
+        HIDLog.info(L("아이폰의 연결을 기다려요 (PSM 0x11, 0x13)"))
     }
 
     public func stopListening() {
@@ -310,20 +310,20 @@ public final class BluetoothHID: NSObject {
     @objc private func channelOpened(_ notification: IOBluetoothUserNotification, channel: IOBluetoothL2CAPChannel) {
         guard let dev = channel.device else { return }
         let psm = channel.psm
-        HIDLog.info("들어온 채널 PSM 0x\(String(psm, radix: 16)) ← \(dev.nameOrAddress)")
+        HIDLog.info(L("들어온 채널 PSM 0x\(String(psm, radix: 16)) ← \(dev.nameOrAddress)"))
         if isConnected {
-            HIDLog.warn("이미 연결돼 있어서 새로 들어온 채널은 닫아요")
+            HIDLog.warn(L("이미 연결돼 있어서 새로 들어온 채널은 닫아요"))
             channel.close()
             return
         }
         if let current = device, current.addressString != dev.addressString {
-            HIDLog.warn("이미 다른 기기와 연결 중이라 닫아요")
+            HIDLog.warn(L("이미 다른 기기와 연결 중이라 닫아요"))
             channel.close()
             return
         }
         if device == nil {
             guard delegate?.hid(self, shouldAccept: dev) ?? true else {
-                HIDLog.warn("허용하지 않은 기기라 닫아요")
+                HIDLog.warn(L("허용하지 않은 기기라 닫아요"))
                 channel.close()
                 state = .disconnected(.rejected)
                 return
@@ -403,12 +403,12 @@ public final class BluetoothHID: NSObject {
         cancelReconnect()
         let delay = reconnectPolicy.nextDelay()
         nextReconnectAt = Date().addingTimeInterval(delay)
-        HIDLog.info("\(Int(delay))초 뒤 다시 연결")
+        HIDLog.info(L("\(Int(delay))초 뒤 다시 연결"))
         reconnectTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
             guard let self else { return }
             self.nextReconnectAt = nil
             guard self.device == nil else { return }
-            do { try self.connect(address: address) } catch { HIDLog.error("재연결 실패: \(error)") }
+            do { try self.connect(address: address) } catch { HIDLog.error(L("재연결 실패: \(error)")) }
         }
     }
 
@@ -573,11 +573,11 @@ public final class BluetoothHID: NSObject {
         stats.record(elapsed, ok: r == kIOReturnSuccess)
         maxWriteMs = max(maxWriteMs, elapsed * 1000)
         if r != kIOReturnSuccess {
-            HIDLog.error("리포트 전송 실패: \(BluetoothHID.describe(r))")
+            HIDLog.error(L("리포트 전송 실패: \(BluetoothHID.describe(r))"))
         }
         if elapsed > BluetoothHID.slowWriteThreshold {
             slowWriteStreak += 1
-            HIDLog.warn("쓰기 지연 \(Int(elapsed * 1000))ms (\(slowWriteStreak)번 연속)")
+            HIDLog.warn(L("쓰기 지연 \(Int(elapsed * 1000))ms (\(slowWriteStreak)번 연속)"))
             if slowWriteStreak == 3 {
                 DispatchQueue.main.async { self.delegate?.hidTransportStalled(self) }
             }
@@ -593,10 +593,10 @@ public final class BluetoothHID: NSObject {
         guard case .connecting = state else { return }
         if channel === control, !controlOpen {
             controlOpen = true
-            HIDLog.info("제어 채널(0x11) 열림")
+            HIDLog.info(L("제어 채널(0x11) 열림"))
         } else if channel === interrupt, !interruptOpen {
             interruptOpen = true
-            HIDLog.info("인터럽트 채널(0x13) 열림")
+            HIDLog.info(L("인터럽트 채널(0x13) 열림"))
         }
         guard controlOpen, interruptOpen else { return }
         finishOpen()
@@ -617,7 +617,7 @@ public final class BluetoothHID: NSObject {
         openTimer = nil
         hadConnected = true
         state = .connected(address: address)
-        HIDLog.info("HID 연결 성공 (\(device?.nameOrAddress ?? address), MTU \(i.outgoingMTU))")
+        HIDLog.info(L("HID 연결 성공 (\(device?.nameOrAddress ?? address), MTU \(i.outgoingMTU))"))
         sendEmptyReports()
     }
 
@@ -641,18 +641,18 @@ public final class BluetoothHID: NSObject {
 
     public static func describe(_ code: IOReturn) -> String {
         let known: [IOReturn: String] = [
-            kIOReturnSuccess: "성공",
-            kIOReturnNotPermitted: "허용되지 않음",
-            kIOReturnNotPrivileged: "권한 없음",
-            kIOReturnNoDevice: "기기 없음",
-            kIOReturnNotOpen: "열려 있지 않음",
-            kIOReturnTimeout: "시간 초과",
-            kIOReturnBusy: "사용 중",
-            kIOReturnNotFound: "찾을 수 없음",
-            kIOReturnNotAttached: "연결 안 됨",
-            kIOReturnError: "일반 오류",
-            kIOReturnExclusiveAccess: "다른 곳에서 사용 중",
-            kIOReturnAborted: "중단됨",
+            kIOReturnSuccess: L("성공"),
+            kIOReturnNotPermitted: L("허용되지 않음"),
+            kIOReturnNotPrivileged: L("권한 없음"),
+            kIOReturnNoDevice: L("기기 없음"),
+            kIOReturnNotOpen: L("열려 있지 않음"),
+            kIOReturnTimeout: L("시간 초과"),
+            kIOReturnBusy: L("사용 중"),
+            kIOReturnNotFound: L("찾을 수 없음"),
+            kIOReturnNotAttached: L("연결 안 됨"),
+            kIOReturnError: L("일반 오류"),
+            kIOReturnExclusiveAccess: L("다른 곳에서 사용 중"),
+            kIOReturnAborted: L("중단됨"),
         ]
         let hexCode = String(format: "0x%08X", UInt32(bitPattern: code))
         return known[code].map { "\($0), \(hexCode)" } ?? hexCode
@@ -670,7 +670,7 @@ extension BluetoothHID: IOBluetoothL2CAPChannelDelegate {
         onMain {
             guard ch === self.control || ch === self.interrupt else { return }
             guard error == kIOReturnSuccess else {
-                let stage = ch.psm == BluetoothHID.controlPSM ? "제어 채널(0x11)" : "인터럽트 채널(0x13)"
+                let stage = ch.psm == BluetoothHID.controlPSM ? LK("제어 채널(0x11)") : LK("인터럽트 채널(0x13)")
                 self.fail(stage: stage, code: error)
                 return
             }
@@ -685,14 +685,14 @@ extension BluetoothHID: IOBluetoothL2CAPChannelDelegate {
         if ch.psm == BluetoothHID.controlPSM {
             // 제어 채널이 열리자마자 아이폰이 묻는 것(프로토콜, LED 등)엔 그 채널로 바로 답한다.
             // 연결을 마치기 전(블루투스 스레드가 인터럽트 채널을 여는 중)에도 와서, control 확인 없이 PSM으로 판단한다.
-            HIDLog.debug("제어 메시지 받음: \(hex(bytes))")
+            HIDLog.debug(L("제어 메시지 받음: \(hex(bytes))"))
             var leds: [UInt8]?
             let result = HIDP.handleControl(bytes) { body in leds = body }
             switch result {
             case .reply(var reply):
                 _ = reply.withUnsafeMutableBytes { ch.writeSync($0.baseAddress, length: UInt16($0.count)) }
             case .virtualCableUnplug:
-                HIDLog.info("아이폰이 연결을 해제했어요 (Virtual Cable Unplug)")
+                HIDLog.info(L("아이폰이 연결을 해제했어요 (Virtual Cable Unplug)"))
                 onMain { if ch === self.control { self.teardown(reason: .virtualCableUnplug) } }
             case .ignore:
                 break
@@ -708,7 +708,7 @@ extension BluetoothHID: IOBluetoothL2CAPChannelDelegate {
         guard let ch = l2capChannel else { return }
         onMain {
             guard ch === self.control || ch === self.interrupt else { return }
-            HIDLog.info("채널 PSM 0x\(String(ch.psm, radix: 16)) 닫힘")
+            HIDLog.info(L("채널 PSM 0x\(String(ch.psm, radix: 16)) 닫힘"))
             guard !self.userDisconnecting, self.device != nil else { return }
             self.teardown(reason: .channelClosed)
         }
@@ -745,7 +745,7 @@ final class BluetoothThread {
             ready.signal()
             while true { _ = RunLoop.current.run(mode: .default, before: .distantFuture) }
         }
-        thread.name = "EdgeLink 블루투스"
+        thread.name = "EdgeLink 블루투스"  // l10n:ignore (스레드 이름, 화면에 안 보임)
         thread.qualityOfService = .userInitiated
         thread.start()
         ready.wait()
@@ -823,8 +823,8 @@ public struct WriteStats {
     }
 
     public var summary: String {
-        String(format: "쓰기 %d회 (실패 %d) · 평균 %.2fms · p95 %.2fms · 최대 %.2fms",
-               count, failures, average * 1000, p95 * 1000, max * 1000)
+        let ms = { (t: TimeInterval) in String(format: "%.2f", t * 1000) }
+        return L("쓰기 \(count)회 (실패 \(failures)) · 평균 \(ms(average))ms · p95 \(ms(p95))ms · 최대 \(ms(max))ms")
     }
 }
 

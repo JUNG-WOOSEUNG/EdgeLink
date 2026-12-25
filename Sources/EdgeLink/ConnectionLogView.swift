@@ -14,24 +14,24 @@ struct ConnectionLogView: View {
     var body: some View {
         DialogFrame(width: 760) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                DialogTitle("연결 로그")
+                DialogTitle(L("연결 로그"))
                 Spacer()
-                Text("최근 \(HIDLog.capacity)줄 · 키 입력 내용은 남기지 않아요")
+                Text(L("최근 \(HIDLog.capacity)줄 · 키 입력 내용은 남기지 않아요"))
                     .font(Typo.caption).foregroundStyle(Color.textSecondary)
             }
             logBox
             HStack(spacing: Space.s) {
                 // 이 로그를 어디에 쓰는지 알린다. 복사할 때 가리는 것은 궁금할 때만.
                 HStack(spacing: Space.xs) {
-                    Text("문제를 알릴 때 ‘복사’해서 붙여 주세요")
+                    Text(L("문제를 알릴 때 ‘복사’해서 붙여 주세요"))
                         .font(Typo.secondary).foregroundStyle(Color.textSecondary)
-                    InfoTip("복사하면 기기 주소 뒷자리는 가려져요 (A4:83:5C:**:**:**).")
+                    InfoTip(L("복사하면 기기 주소 뒷자리는 가려져요 (A4:83:5C:**:**:**)."))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Button(copied ? "복사했어요" : "복사") { copy() }
+                Button(copied ? L("복사했어요") : L("복사")) { copy() }
                     .buttonStyle(DialogButtonStyle(kind: .secondary))
                     .disabled(lines.isEmpty)
-                Button("닫기") { handle.close() }
+                Button(L("닫기")) { handle.close() }
                     .buttonStyle(DialogButtonStyle(kind: .primary))
                     .keyboardShortcut(.defaultAction)
             }
@@ -54,7 +54,7 @@ struct ConnectionLogView: View {
                 ScrollView([.vertical, .horizontal]) {
                     Group {
                         if lines.isEmpty {
-                            Text("아직 기록이 없어요. 연결을 시도하면 여기에 남아요.")
+                            Text(L("아직 기록이 없어요. 연결을 시도하면 여기에 남아요."))
                                 .font(Typo.secondary).foregroundStyle(Color.textSecondary)
                         } else {
                             LazyVStack(alignment: .leading, spacing: 4) {
@@ -79,7 +79,7 @@ struct ConnectionLogView: View {
         .frame(height: 300)
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.bgSidebar))
         .clipShape(RoundedRectangle(cornerRadius: 8))
-        .accessibilityLabel("연결 로그 \(lines.count)줄")
+        .accessibilityLabel(L("연결 로그 \(lines.count)줄"))
     }
 
     private func reload() {
@@ -117,8 +117,11 @@ enum LogText {
     }
 
     /// 개발자 말을 사용자 말로 (로그 원문은 그대로 두고 화면에서만)
+    /// 영어 화면에서는 로그도 영어로 남으니 영어 원문("Slow write 62ms")도 함께 바꾼다.
     static func friendly(_ message: String) -> String {
-        message.replacingOccurrences(of: #"쓰기 지연 (\d+)\s*ms"#, with: "응답이 $1ms 늦었어요", options: .regularExpression)
+        message
+            .replacingOccurrences(of: #"쓰기 지연 (\d+)\s*ms"#, with: L("응답이 \("$1")ms 늦었어요"), options: .regularExpression) // l10n:ignore (로그 원문 패턴)
+            .replacingOccurrences(of: #"Slow write (\d+)\s*ms"#, with: L("응답이 \("$1")ms 늦었어요"), options: .regularExpression)
     }
 }
 
@@ -148,8 +151,8 @@ private struct LogRow: View {
         let time = String(parts[0].prefix(8))
         let message = LogText.friendly(LogText.normalize(parts[2]))
         switch parts[1] {
-        case "[ERROR]": return (time, "오류", message, .dangerText, true)
-        case "[WARN]": return (time, "주의", message, .warningStrong, false)
+        case "[ERROR]": return (time, L("오류"), message, .dangerText, true)
+        case "[WARN]": return (time, L("주의"), message, .warningStrong, false)
         default: return (time, nil, message, .textPrimary, false)
         }
     }

@@ -168,14 +168,14 @@ extension AppDialog {
     /// 창 제목 (보이지 않지만 창 목록과 VoiceOver에서 읽는다)
     var title: String {
         switch self {
-        case .connectionRequest: return "연결 요청"
-        case .clipboardConfirm: return "클립보드 보내기"
-        case .shortcutConflict: return "단축키 겹침"
-        case .resetPairing: return "페어링 초기화"
-        case .connectionLog: return "연결 로그"
-        case .calibration: return "돌아오는 위치 맞추기"
-        case .update: return "업데이트"
-        case .supportQR: return "카카오페이로 후원"
+        case .connectionRequest: return L("연결 요청")
+        case .clipboardConfirm: return L("클립보드 보내기")
+        case .shortcutConflict: return L("단축키 겹침")
+        case .resetPairing: return L("페어링 초기화")
+        case .connectionLog: return L("연결 로그")
+        case .calibration: return L("돌아오는 위치 맞추기")
+        case .update: return L("업데이트")
+        case .supportQR: return L("카카오페이로 후원")
         }
     }
 }

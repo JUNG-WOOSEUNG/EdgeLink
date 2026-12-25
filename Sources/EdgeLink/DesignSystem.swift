@@ -1,4 +1,5 @@
 import AppKit
+import EdgeLinkCore
 import SwiftUI
 
 // 개발용 디자인 규격(캔버스 5-1) 그대로. 이름은 규격표의 SwiftUI 이름.
@@ -253,7 +254,7 @@ struct Spinner: View {
             .rotationEffect(.degrees(spin ? 360 : 0))
             .animation(.linear(duration: 0.9).repeatForever(autoreverses: false), value: spin)
             .onAppear { spin = true }
-            .accessibilityLabel("진행 중")
+            .accessibilityLabel(L("진행 중"))
     }
 }
 
@@ -354,8 +355,8 @@ struct InfoTip: View {
                 .padding(Space.m)
         }
         .help(text)
-        .accessibilityLabel("도움말")
+        .accessibilityLabel(L("도움말"))
         .accessibilityValue(text)
-        .accessibilityHint("누르면 설명을 보여줘요")
+        .accessibilityHint(L("누르면 설명을 보여줘요"))
     }
 }

@@ -1,0 +1,8 @@
+flowchart TB
+    S["5 seconds after launch<br/>+ once a day"] --> Q{{"New version in GitHub Releases?"}}
+    Q -->|No| E["Nothing to do"]
+    Q -->|Yes| D["Update window<br/>+ notice at top of popover"]
+    D --> G["Download DMG"]
+    G --> V{{"Signed with the same certificate?<br/>(helper included)"}}
+    V -->|No| X["Don't install"]
+    V -->|Yes| R["Quit app → swap in new app<br/>→ relaunch<br/>(roll back on failure)"]

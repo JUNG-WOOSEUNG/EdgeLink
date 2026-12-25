@@ -204,7 +204,7 @@ struct DeviceProfile: Codable, Equatable {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .iPhone: return "일반 iPhone"
+            case .iPhone: return L("일반 iPhone")
             case .iPhoneMini: return "iPhone mini"
             case .iPhoneMax: return "iPhone Plus·Pro Max"
             case .iPad: return "iPad"
@@ -259,9 +259,9 @@ enum HotkeyAction: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .toggleRemote: return "Mac ↔ 아이폰 전환"
-        case .sendClipboard: return "클립보드 보내기"
-        case .toggleEdge: return "가장자리 전환 켜기/끄기"
+        case .toggleRemote: return L("Mac ↔ 아이폰 전환")
+        case .sendClipboard: return L("클립보드 보내기")
+        case .toggleEdge: return L("가장자리 전환 켜기/끄기")
         }
     }
 }
@@ -297,7 +297,7 @@ struct Hotkey: Codable, Equatable, Hashable {
             0x01: "S", 0x11: "T", 0x20: "U", 0x09: "V", 0x0D: "W", 0x07: "X", 0x10: "Y", 0x06: "Z",
             0x1D: "0", 0x12: "1", 0x13: "2", 0x14: "3", 0x15: "4", 0x17: "5", 0x16: "6", 0x1A: "7", 0x1C: "8", 0x19: "9",
         ]
-        return names[code] ?? String(format: "키 %d", code)
+        return names[code] ?? L("키 \(code)")
     }
 
     /// 기본값은 모두 ⌃⌥⌘. ⌃⌥만 쓰면 VoiceOver 조작키, ⌃⌥Space는 입력 소스 전환과 겹친다.
@@ -337,7 +337,7 @@ enum CrossModifier: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .none: return "없음"
+        case .none: return L("없음")
         case .control: return "⌃ Control"
         case .option: return "⌥ Option"
         case .command: return "⌘ Command"

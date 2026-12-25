@@ -17,40 +17,40 @@ struct GeneralTab: View {
             // 카드 셋은 한 덩어리(카드 사이 l), 권한은 다른 섹션(xl)
             VStack(alignment: .leading, spacing: Space.l) {
                 SettingsGroup {
-                    ToggleRow(title: "로그인할 때 자동 실행", hint: "Mac을 켜면 EdgeLink가 메뉴 막대에서 바로 시작해요",
+                    ToggleRow(title: L("로그인할 때 자동 실행"), hint: L("Mac을 켜면 EdgeLink가 메뉴 막대에서 바로 시작해요"),
                               isOn: Binding(get: { loginOn }, set: { on in
                                   model.setLoginItem(on)
                                   loginOn = model.loginItemEnabled
                               }))
                     RowDivider()
-                    ToggleRow(title: "가장자리 유리 효과", hint: "화면 끝으로 밀 때 볼록하게 부풀어요", isOn: $settings.glassEnabled)
+                    ToggleRow(title: L("가장자리 유리 효과"), hint: L("화면 끝으로 밀 때 볼록하게 부풀어요"), isOn: $settings.glassEnabled)
                     RowDivider()
-                    ToggleRow(title: "전환할 때 소리", hint: "넘어가고 돌아올 때 짧은 효과음을 내요", isOn: $settings.soundEnabled)
+                    ToggleRow(title: L("전환할 때 소리"), hint: L("넘어가고 돌아올 때 짧은 효과음을 내요"), isOn: $settings.soundEnabled)
                 }
 
                 SettingsCard {
                     // 오른쪽(꾹)으로 갈수록 덜 넘어간다. 이름도 그 방향에 맞춘다.
-                    RowText(title: "넘어갈 때 밀어야 하는 정도", hint: "실수로 자주 넘어가면 ‘꾹’ 쪽으로 옮기세요")
+                    RowText(title: L("넘어갈 때 밀어야 하는 정도"), hint: L("실수로 자주 넘어가면 ‘꾹’ 쪽으로 옮기세요"))
                     HStack(spacing: Space.m) {
-                        Text("살짝").font(Typo.secondary).foregroundStyle(Color.textSecondary)
+                        Text(L("살짝")).font(Typo.secondary).foregroundStyle(Color.textSecondary)
                         Slider(value: $settings.sensitivityValue, in: 0...1)
                             .tint(Color.brand)
-                            .accessibilityLabel("넘어갈 때 밀어야 하는 정도")
-                            .accessibilityValue("\(Int((settings.sensitivityValue * 100).rounded()))퍼센트")
-                        Text("꾹").font(Typo.secondary).foregroundStyle(Color.textSecondary)
+                            .accessibilityLabel(L("넘어갈 때 밀어야 하는 정도"))
+                            .accessibilityValue(L("\(Int((settings.sensitivityValue * 100).rounded()))퍼센트"))
+                        Text(L("꾹")).font(Typo.secondary).foregroundStyle(Color.textSecondary)
                     }
                 }
 
                 SettingsCard {
-                    RowText(title: "메뉴 막대 표시", hint: "기기 이름은 아이폰이 연결됐을 때만 보여요")
-                    SegmentedChoice(label: "메뉴 막대 표시",
-                                    options: [(false, "아이콘만"), (true, "아이콘 + 기기 이름")],
+                    RowText(title: L("메뉴 막대 표시"), hint: L("기기 이름은 아이폰이 연결됐을 때만 보여요"))
+                    SegmentedChoice(label: L("메뉴 막대 표시"),
+                                    options: [(false, L("아이콘만")), (true, L("아이콘 + 기기 이름"))],
                                     selection: $settings.showDeviceNameInMenuBar)
                 }
             }
 
             // 권한이 꺼져 문제가 생기면 정보 탭보다 일반 탭을 먼저 열어 본다
-            SettingsSection(title: "권한") {
+            SettingsSection(title: L("권한")) {
                 SettingsGroup {
                     ForEach(Array(Permissions.Kind.allCases.enumerated()), id: \.element.id) { i, kind in
                         if i > 0 { RowDivider() }
@@ -59,9 +59,9 @@ struct GeneralTab: View {
                 }
             }
 
-            Button("처음 설정 다시 하기 ›") { model.openOnboarding(at: .welcome) }
+            Button(L("처음 설정 다시 하기 ›")) { model.openOnboarding(at: .welcome) }
                 .buttonStyle(TextLinkStyle(color: .brandText))
-                .accessibilityLabel("처음 설정 다시 하기")
+                .accessibilityLabel(L("처음 설정 다시 하기"))
         }
         .onAppear { loginOn = model.loginItemEnabled }
     }
@@ -72,7 +72,7 @@ struct GeneralTab: View {
             StatusDot(color: granted ? .success : .danger)
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text(kind.title).font(Typo.itemTitle)
-                Text(granted ? "허용됨 · \(kind.why)" : "꺼져 있어요 · \(kind.why)")
+                Text(granted ? L("허용됨 · \(kind.why)") : L("꺼져 있어요 · \(kind.why)"))
                     .font(Typo.secondary)
                     .foregroundStyle(granted ? Color.textSecondary : .dangerText)
             }
@@ -80,13 +80,13 @@ struct GeneralTab: View {
             .accessibilityElement(children: .combine)
             if granted {
                 // 허용된 줄은 시선을 끌지 않게 글자 버튼으로
-                Button("설정 열기") { permissions.open(kind) }
+                Button(L("설정 열기")) { permissions.open(kind) }
                     .buttonStyle(TextLinkStyle(color: .textSecondary))
-                    .accessibilityLabel("\(kind.title) 시스템 설정 열기")
+                    .accessibilityLabel(L("\(kind.title) 시스템 설정 열기"))
             } else {
-                Button("허용하기") { permissions.request(kind) }
+                Button(L("허용하기")) { permissions.request(kind) }
                     .buttonStyle(PillButtonStyle(kind: .primary, height: 32))
-                    .accessibilityLabel("\(kind.title) 허용하기")
+                    .accessibilityLabel(L("\(kind.title) 허용하기"))
             }
         }
         .padding(.vertical, Space.m)
@@ -130,9 +130,9 @@ struct LayoutTab: View {
     private var arrangement: some View {
         VStack(alignment: .leading, spacing: Space.l) {
             HStack(spacing: Space.xs) {
-                Text("아이폰을 실제로 놓은 쪽 가장자리를 고르세요")
+                Text(L("아이폰을 실제로 놓은 쪽 가장자리를 고르세요"))
                     .font(Typo.body).foregroundStyle(Color.textSecondary)
-                InfoTip("배치도의 파란 구간을 밀면 아이폰으로 넘어가요. 모서리 구석은 핫 코너를 쓸 수 있게 비워 둬요.")
+                InfoTip(L("배치도의 파란 구간을 밀면 아이폰으로 넘어가요. 모서리 구석은 핫 코너를 쓸 수 있게 비워 둬요."))
             }
             ArrangementView(screens: model.screens, placements: placements, selected: shown, landscape: settings.profile.landscape)
                 .frame(height: 240)
@@ -143,13 +143,13 @@ struct LayoutTab: View {
                     }
                     .buttonStyle(OptionChipStyle(on: p == shown))
                     .focusable(false)
-                    .accessibilityLabel("아이폰 위치: \(p.label)")
+                    .accessibilityLabel(L("아이폰 위치: \(p.label)"))
                     .accessibilityAddTraits(p == shown ? .isSelected : [])
                 }
             }
             if let p = shown { status(p) }
             if settings.phoneLayout != nil, saved == nil {
-                Notice(title: "저장한 모니터가 연결돼 있지 않아요.", message: "그동안은 임시로 \(shown.map(label) ?? "다른 빈 가장자리")를 써요. 모니터를 다시 연결하면 원래 자리로 돌아가요.")
+                Notice(title: L("저장한 모니터가 연결돼 있지 않아요."), message: L("그동안은 임시로 \(shown.map(label) ?? L("다른 빈 가장자리"))를 써요. 모니터를 다시 연결하면 원래 자리로 돌아가요."))
             }
             if let p = shown, let conflict = Layout.conflict(p), dismissedConflict != p.id {
                 conflictCard(p, title: conflict)
@@ -161,11 +161,11 @@ struct LayoutTab: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(spacing: Space.s) {
                 StatusDot(color: .success)
-                (Text("모니터 \(model.screens.count)대 · 아이폰: ") + Text(p.label).fontWeight(.semibold))
+                (Text(L("모니터 \(model.screens.count)대 · 아이폰: ")) + Text(p.label).fontWeight(.semibold))
                     .font(Typo.body)
             }
             // 점(8) + 간격(8) 만큼 들여 윗줄 글자와 시작선을 맞춘다
-            Text("\(Self.direction(p.edge)) 끝으로 밀면 넘어가고, 반대로 밀면 Mac으로 돌아와요")
+            Text(L("\(Self.direction(p.edge)) 끝으로 밀면 넘어가고, 반대로 밀면 Mac으로 돌아와요"))
                 .font(Typo.secondary).foregroundStyle(Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, Space.l)
@@ -173,18 +173,20 @@ struct LayoutTab: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// 문장 가운데에 들어가서 영어는 소문자
     static func direction(_ e: ScreenEdge) -> String {
         switch e {
-        case .left: return "왼쪽"
-        case .right: return "오른쪽"
-        case .top: return "위쪽"
-        case .bottom: return "아래쪽"
+        case .left: return L("왼쪽", en: "left")
+        case .right: return L("오른쪽", en: "right")
+        case .top: return L("위쪽", en: "top")
+        case .bottom: return L("아래쪽", en: "bottom")
         }
     }
 
     /// Dock · 메뉴 막대와 같은 쪽 (캔버스 3-2 모니터 아래)
     private func conflictCard(_ p: Placement, title: String) -> some View {
-        let isDock = title.hasPrefix("Dock")
+        // Layout.conflict는 위쪽이면 메뉴 막대, 그 밖에는 Dock 문구를 낸다 (번역된 문구로 가리지 않는다)
+        let isDock = p.edge != .top
         return HStack(alignment: .top, spacing: Space.m) {
             Image(systemName: "exclamationmark.triangle")
                 .font(.system(size: 15, weight: .semibold))
@@ -193,20 +195,20 @@ struct LayoutTab: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 Text(title.replacingOccurrences(of: ".", with: "")).font(Typo.font(13, .semibold))
                 HStack(spacing: Space.xs) {
-                    Text("이 위치는 조금 더 길게 밀어야 넘어가요")
+                    Text(L("이 위치는 조금 더 길게 밀어야 넘어가요"))
                         .font(Typo.secondary)
                     InfoTip(isDock
-                            ? "밀 때 Dock이 먼저 나타날 수 있어서 조금 더 밀어야 넘어가게 했어요. 넘어가는 순간 Dock은 바로 닫혀요."
-                            : "밀 때 메뉴 막대가 먼저 나타날 수 있어서 조금 더 밀어야 넘어가게 했어요.")
+                            ? L("밀 때 Dock이 먼저 나타날 수 있어서 조금 더 밀어야 넘어가게 했어요. 넘어가는 순간 Dock은 바로 닫혀요.")
+                            : L("밀 때 메뉴 막대가 먼저 나타날 수 있어서 조금 더 밀어야 넘어가게 했어요."))
                 }
                 HStack(spacing: Space.s) {
                     if isDock {
-                        Button("Dock 위치 설정 열기") {
+                        Button(L("Dock 위치 설정 열기")) {
                             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Desktop-Settings.extension")!)
                         }
                         .buttonStyle(WarningButtonStyle(filled: true))
                     }
-                    Button("이대로 쓸게요") { dismissedConflict = p.id }
+                    Button(L("이대로 쓸게요")) { dismissedConflict = p.id }
                         .buttonStyle(WarningButtonStyle(filled: false))
                 }
                 .padding(.top, 2)
@@ -229,16 +231,16 @@ struct LayoutTab: View {
                 StatusDot(color: .danger).padding(.top, 6)
                 VStack(alignment: .leading, spacing: Space.xs) {
                     HStack(spacing: Space.xs) {
-                        Text("아이폰을 놓을 수 있는 가장자리가 없어요").font(Typo.font(14, .bold))
-                        InfoTip("모든 가장자리가 다른 모니터와 맞닿아 있거나 너무 짧아요.")
+                        Text(L("아이폰을 놓을 수 있는 가장자리가 없어요")).font(Typo.font(14, .bold))
+                        InfoTip(L("모든 가장자리가 다른 모니터와 맞닿아 있거나 너무 짧아요."))
                     }
-                    Text("모니터 배치를 바꿔 바깥쪽 가장자리를 만들어 주세요. 그동안은 단축키로만 넘어갈 수 있어요.")
+                    Text(L("모니터 배치를 바꿔 바깥쪽 가장자리를 만들어 주세요. 그동안은 단축키로만 넘어갈 수 있어요."))
                         .font(Typo.secondary).foregroundStyle(Color.textSecondary)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Button("디스플레이 설정 열기") {
+            Button(L("디스플레이 설정 열기")) {
                 NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension")!)
             }
             .buttonStyle(PillButtonStyle(kind: .secondary, height: 34))
@@ -248,12 +250,12 @@ struct LayoutTab: View {
     // 기기 모델 · 방향
     private var deviceCard: some View {
         SettingsCard {
-            RowText(title: "아이폰 모델과 방향", hint: "실제 아이폰과 같게 고르면 돌아오는 위치가 정확해져요")
+            RowText(title: L("아이폰 모델과 방향"), hint: L("실제 아이폰과 같게 고르면 돌아오는 위치가 정확해져요"))
             HStack(spacing: Space.m) {
-                Text("모델").font(Typo.body).foregroundStyle(Color.textSecondary)
+                Text(L("모델")).font(Typo.body).foregroundStyle(Color.textSecondary)
                 modelField
                 // 세로/가로는 선택 칸 바로 옆 (캔버스 3-1)
-                SegmentedChoice(label: "아이폰 방향", options: [(false, "세로"), (true, "가로")], selection: $settings.profile.landscape)
+                SegmentedChoice(label: L("아이폰 방향"), options: [(false, L("세로")), (true, L("가로"))], selection: $settings.profile.landscape)
                     .frame(width: 160)
                 Spacer(minLength: 0)
             }
@@ -263,10 +265,10 @@ struct LayoutTab: View {
     /// 모델 선택 칸 (캔버스 3-1: 높이 32, 최소 너비 220, 바탕 흰색, 테두리 1, 둥글기 6).
     /// 시스템 팝업 버튼의 테두리를 없애고 디자인 모양으로 감싼다.
     private var modelField: some View {
-        let title = settings.profile.manual ? settings.profile.model.label : "자동 (\(inferred.label))"
+        let title = settings.profile.manual ? settings.profile.model.label : L("자동 (\(inferred.label))")
         return Menu {
-            Picker("모델", selection: modelBinding) {
-                Text("자동 (\(inferred.label))").tag(DeviceProfile.Model?.none)
+            Picker(L("모델"), selection: modelBinding) {
+                Text(L("자동 (\(inferred.label))")).tag(DeviceProfile.Model?.none)
                 Divider()
                 ForEach(DeviceProfile.Model.allCases) { Text($0.label).tag(DeviceProfile.Model?.some($0)) }
             }
@@ -294,7 +296,7 @@ struct LayoutTab: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-        .accessibilityLabel("기기 모델")
+        .accessibilityLabel(L("기기 모델"))
         .accessibilityValue(title)
     }
 
@@ -323,10 +325,10 @@ struct LayoutTab: View {
             // 다른 카드와 같은 줄 모양(이름 + 부제, 조작은 오른쪽 끝).
             // 누를 수 없을 땐 부제 자리에 이유를 쓴다 (버튼 아래 한 줄을 더 두지 않게)
             HStack(spacing: Space.m) {
-                RowText(title: "돌아오는 위치 맞추기",
-                        hint: model.isConnected ? "Mac으로 돌아온 자리가 어긋날 때 써요" : "아이폰을 연결하면 쓸 수 있어요")
+                RowText(title: L("돌아오는 위치 맞추기"),
+                        hint: model.isConnected ? L("Mac으로 돌아온 자리가 어긋날 때 써요") : L("아이폰을 연결하면 쓸 수 있어요"))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button("위치 맞추기") { model.present(.calibration) }
+                Button(L("위치 맞추기")) { model.present(.calibration) }
                     .buttonStyle(DimmablePillStyle(kind: .secondary, height: 32))
                     .disabled(!model.isConnected)
             }
@@ -335,7 +337,7 @@ struct LayoutTab: View {
 
     /// 모니터가 하나면 "화면 오른쪽"처럼 가장자리만
     private func label(_ p: Placement) -> String {
-        Set(placements.map(\.screen.id)).count > 1 ? p.label : "화면 \(p.edge.label)"
+        Set(placements.map(\.screen.id)).count > 1 ? p.label : L("화면 \(p.edge.label)")
     }
 }
 
@@ -368,7 +370,7 @@ struct BlockedArrangementView: View {
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.line, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .accessibilityElement()
-        .accessibilityLabel("배치도: 아이폰을 놓을 수 있는 가장자리 없음")
+        .accessibilityLabel(L("배치도: 아이폰을 놓을 수 있는 가장자리 없음"))
     }
 
     private var bounds: (minX: Double, maxY: Double, width: Double, height: Double) {
@@ -415,7 +417,7 @@ struct ConnectionTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xl) {
-            SettingsSection(title: "기기") {
+            SettingsSection(title: L("기기")) {
                 if items.isEmpty {
                     emptyState
                 } else {
@@ -428,42 +430,42 @@ struct ConnectionTab: View {
                             }
                         }
                         HStack(spacing: Space.s) {
-                            Button("+ 새 기기 페어링") { model.openOnboarding(at: .pairing) }
+                            Button(L("+ 새 기기 페어링")) { model.openOnboarding(at: .pairing) }
                                 .buttonStyle(TextLinkStyle(color: .brandText))
-                                .accessibilityLabel("새 기기 페어링")
+                                .accessibilityLabel(L("새 기기 페어링"))
                                 .frame(height: 32)
                             Spacer(minLength: 0)
-                            if !model.bluetoothPoweredOn { DisabledReason(text: "Mac 블루투스를 켜면 연결할 수 있어요") }
+                            if !model.bluetoothPoweredOn { DisabledReason(text: L("Mac 블루투스를 켜면 연결할 수 있어요")) }
                         }
                     }
                 }
             }
 
             SettingsGroup {
-                ToggleRow(title: "기본 기기만 연결 허용", hint: "다른 기기가 연결해 오면 허용할지 물어봐요", isOn: $settings.onlyDefaultDevice)
+                ToggleRow(title: L("기본 기기만 연결 허용"), hint: L("다른 기기가 연결해 오면 허용할지 물어봐요"), isOn: $settings.onlyDefaultDevice)
                 if !settings.onlyDefaultDevice {
-                    Notice(title: "확인 없이 연결돼요.", message: "페어링한 다른 기기가 연결해 오면 입력이 그 기기로 갈 수 있어요. 꼭 필요할 때만 끄세요.")
+                    Notice(title: L("확인 없이 연결돼요."), message: L("페어링한 다른 기기가 연결해 오면 입력이 그 기기로 갈 수 있어요. 꼭 필요할 때만 끄세요."))
                         .padding(.bottom, Space.m)
                 }
                 RowDivider()
-                ToggleRow(title: "자동으로 다시 연결", hint: "앱을 켜거나 Mac이 깨어날 때 기본 기기에 연결해요",
+                ToggleRow(title: L("자동으로 다시 연결"), hint: L("앱을 켜거나 Mac이 깨어날 때 기본 기기에 연결해요"),
                           isOn: Binding(get: { settings.autoReconnectValue }, set: { on in
                               settings.autoReconnectValue = on
                               model.hid.autoReconnect = on
                           }))
                 RowDivider()
-                ToggleRow(title: "잠자기 중엔 연결 끊기", hint: "Mac이 잠들면 연결을 끊어 아이폰 배터리를 아껴요", isOn: $settings.disconnectOnSleep)
+                ToggleRow(title: L("잠자기 중엔 연결 끊기"), hint: L("Mac이 잠들면 연결을 끊어 아이폰 배터리를 아껴요"), isOn: $settings.disconnectOnSleep)
             }
 
-            SettingsSection(title: "문제 해결") {
+            SettingsSection(title: L("문제 해결")) {
                 HStack(alignment: .top, spacing: Space.s) {
-                    Button("연결 로그 보기") { model.present(.connectionLog) }
+                    Button(L("연결 로그 보기")) { model.present(.connectionLog) }
                         .buttonStyle(PillButtonStyle(kind: .plain))
                     VStack(alignment: .leading, spacing: Space.xs) {
-                        Button("페어링 초기화") { model.present(.resetPairing) }
+                        Button(L("페어링 초기화")) { model.present(.resetPairing) }
                             .buttonStyle(DimmablePillStyle(kind: .danger))
                             .disabled(items.isEmpty)
-                        if items.isEmpty { DisabledReason(text: "페어링한 기기가 없어서 지울 게 없어요") }
+                        if items.isEmpty { DisabledReason(text: L("페어링한 기기가 없어서 지울 게 없어요")) }
                     }
                 }
             }
@@ -493,10 +495,10 @@ struct ConnectionTab: View {
         let isDefault = same(item.address, defaultAddress)
         let status: String = {
             switch st {
-            case .connected: return isDefault ? "연결됨 · 기본 기기" : "연결됨"
-            case .connecting: return "연결 중…"
-            case .failed: return isDefault ? "연결하지 못했어요 · 기본 기기" : "연결하지 못했어요"
-            case .idle: return isDefault ? "페어링됨 · 기본 기기" : "페어링됨"
+            case .connected: return isDefault ? L("연결됨 · 기본 기기") : L("연결됨")
+            case .connecting: return L("연결 중…")
+            case .failed: return isDefault ? L("연결하지 못했어요 · 기본 기기") : L("연결하지 못했어요")
+            case .idle: return isDefault ? L("페어링됨 · 기본 기기") : L("페어링됨")
             }
         }()
         return HStack(spacing: Space.m) {
@@ -517,18 +519,19 @@ struct ConnectionTab: View {
             .accessibilityElement(children: .combine)
             switch st {
             case .connected:
-                Button("연결 끊기") { model.disconnect() }
+                Button(L("연결 끊기")) { model.disconnect() }
                     .buttonStyle(PillButtonStyle(kind: .plain, height: 32))
-                    .accessibilityLabel("\(item.name) 연결 끊기")
+                    .accessibilityLabel(L("\(item.name) 연결 끊기"))
             case .connecting:
-                Button("취소") { model.disconnect() }
+                Button(L("취소")) { model.disconnect() }
                     .buttonStyle(PillButtonStyle(kind: .plain, height: 32))
-                    .accessibilityLabel("\(item.name) 연결 취소")
+                    .accessibilityLabel(L("\(item.name) 연결 취소"))
             case .failed, .idle:
-                Button("연결") { model.connect(address: item.address) }
+                // 키 "연결"은 연결 단계·탭 이름(Connection)으로 이미 쓰여서, 버튼(Connect)은 따로 고른다
+                Button(L("연결", en: "Connect")) { model.connect(address: item.address) }
                     .buttonStyle(DimmablePillStyle(kind: .primary, height: 32))
                     .disabled(!model.bluetoothPoweredOn)
-                    .accessibilityLabel("\(item.name) 연결")
+                    .accessibilityLabel(L("\(item.name) 연결"))
             }
         }
         .padding(.vertical, Space.m)
@@ -551,14 +554,14 @@ struct ConnectionTab: View {
                 .frame(width: 56, height: 56)
                 .background(Circle().fill(Color.segmentBg))
                 .accessibilityHidden(true)
-            Text("아직 페어링한 기기가 없어요").font(Typo.sectionTitle)
-            Text("아이폰에서 설정\u{00A0}›\u{00A0}Bluetooth 화면을 열어두고 아래 버튼을 눌러 주세요.")
+            Text(L("아직 페어링한 기기가 없어요")).font(Typo.sectionTitle)
+            Text(L("아이폰에서 설정\u{00A0}›\u{00A0}Bluetooth 화면을 열어두고 아래 버튼을 눌러 주세요."))
                 .font(Typo.secondary).foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .frame(maxWidth: 340)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("새 기기 페어링") { model.openOnboarding(at: .pairing) }
+            Button(L("새 기기 페어링")) { model.openOnboarding(at: .pairing) }
                 .buttonStyle(PillButtonStyle())
                 .padding(.top, Space.xs)
         }
@@ -578,14 +581,14 @@ struct AboutTab: View {
 
     private var updateHint: String {
         switch updater.state {
-        case .upToDate: return "최신 버전이에요"
-        case let .available(r): return "새 버전 \(r.version)\(Josa.iGa(r.version)) 있어요"
+        case .upToDate: return L("최신 버전이에요")
+        case let .available(r): return L("새 버전 \(Josa.subject(r.version)) 있어요")
         case .failed(let m): return m
         default:
-            guard let last = updater.lastChecked else { return "새 버전이 있는지 바로 알아봐요" }
+            guard let last = updater.lastChecked else { return L("새 버전이 있는지 바로 알아봐요") }
             let f = RelativeDateTimeFormatter()
-            f.locale = Locale(identifier: "ko_KR")
-            return "마지막 확인 \(f.localizedString(for: last, relativeTo: Date()))"
+            f.locale = Locale(identifier: Lang.isKorean ? "ko_KR" : "en_US")
+            return L("마지막 확인 \(f.localizedString(for: last, relativeTo: Date()))")
         }
     }
 
@@ -599,7 +602,7 @@ struct AboutTab: View {
 
     private var version: String {
         let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "개발판"
+        let short = info?["CFBundleShortVersionString"] as? String ?? L("개발판")
         let build = info?["CFBundleVersion"] as? String
         return build.map { "\(short) (\($0))" } ?? short
     }
@@ -612,30 +615,30 @@ struct AboutTab: View {
                     .frame(width: 88, height: 88)
                 .accessibilityHidden(true)
                 Text("EdgeLink").font(Typo.font(20, .bold)).padding(.top, Space.xs)
-                Text("버전 \(version) · Mac 하나로 아이폰까지").font(Typo.body).foregroundStyle(Color.textSecondary)
+                Text(L("버전 \(version) · Mac 하나로 아이폰까지")).font(Typo.body).foregroundStyle(Color.textSecondary)
             }
             .padding(.top, Space.xl) // 스크롤 내용 위 여백 24와 합쳐 48 (캔버스 3-1)
 
-            SettingsSection(title: "업데이트") {
+            SettingsSection(title: L("업데이트", en: "Updates")) {
                 SettingsGroup {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(spacing: Space.m) {
-                            RowText(title: "자동으로 업데이트 확인",
-                                    hint: settings.autoUpdateAllowed ? "하루 한 번 GitHub 릴리스에서 확인해요" : "회사 정책으로 꺼져 있어요")
+                            RowText(title: L("자동으로 업데이트 확인"),
+                                    hint: settings.autoUpdateAllowed ? L("하루 한 번 GitHub 릴리스에서 확인해요") : L("회사 정책으로 꺼져 있어요"))
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            Toggle("자동으로 업데이트 확인", isOn: $settings.autoUpdateCheck)
+                            Toggle(L("자동으로 업데이트 확인"), isOn: $settings.autoUpdateCheck)
                                 .toggleStyle(SettingsSwitchStyle())
                                 .labelsHidden()
                                 .disabled(!settings.autoUpdateAllowed)
-                                .accessibilityLabel("자동으로 업데이트 확인")
+                                .accessibilityLabel(L("자동으로 업데이트 확인"))
                         }
                         .padding(.vertical, Space.m)
                         .frame(minHeight: 60)
                         RowDivider()
                         HStack(spacing: Space.m) {
-                            RowText(title: "업데이트 확인", hint: updateHint)
+                            RowText(title: L("업데이트 확인"), hint: updateHint)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            Button(updater.state == .checking ? "확인 중…" : "지금 확인") { checkNow() }
+                            Button(updater.state == .checking ? L("확인 중…") : L("지금 확인")) { checkNow() }
                                 .buttonStyle(DimmablePillStyle(kind: .plain, height: 32))
                                 .disabled(updater.state == .checking)
                         }
@@ -645,7 +648,7 @@ struct AboutTab: View {
                 }
             }
 
-            SettingsSection(title: "후원") {
+            SettingsSection(title: L("후원")) {
                 SettingsGroup {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(SupportLinks.all.enumerated()), id: \.offset) { i, link in
@@ -654,13 +657,13 @@ struct AboutTab: View {
                                 RowText(title: link.title, hint: link.hint)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 // 누를 때만 브라우저로 연다. 앱이 이 주소에 따로 접속하지는 않는다.
-                                Button("후원하기") {
+                                Button(L("후원하기")) {
                                     // 휴대폰에서만 열리는 곳은 QR을 보여 주고, 나머지는 브라우저로
                                     if link.mobileOnly { model.dialogs.present(.supportQR) } else { NSWorkspace.shared.open(link.url) }
                                 }
                                     .buttonStyle(DimmablePillStyle(kind: .plain, height: 32))
-                                    .accessibilityLabel("\(link.title) 후원하기")
-                                    .accessibilityHint(link.mobileOnly ? "휴대폰으로 스캔할 QR 코드를 보여 줘요" : "브라우저에서 후원 페이지를 열어요")
+                                    .accessibilityLabel(L("\(link.title) 후원하기"))
+                                    .accessibilityHint(link.mobileOnly ? L("휴대폰으로 스캔할 QR 코드를 보여 줘요") : L("브라우저에서 후원 페이지를 열어요"))
                             }
                             .padding(.vertical, Space.m)
                             .frame(minHeight: 60)
@@ -670,8 +673,8 @@ struct AboutTab: View {
             }
 
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("MIT 라이선스로 배포해요. 글꼴 SUIT는 SIL Open Font License를 따라요.")
-                Text("iPhone, iPad, Mac, macOS, AssistiveTouch는 Apple Inc.의 상표예요. EdgeLink는 Apple과 관련이 없는 독립 프로젝트예요.")
+                Text(L("MIT 라이선스로 배포해요. 글꼴 SUIT는 SIL Open Font License를 따라요."))
+                Text(L("iPhone, iPad, Mac, macOS, AssistiveTouch는 Apple Inc.의 상표예요. EdgeLink는 Apple과 관련이 없는 독립 프로젝트예요."))
             }
             .font(Typo.caption)
             .foregroundStyle(Color.textSecondary)
@@ -693,9 +696,9 @@ enum SupportLinks {
         var mobileOnly = false
     }
 
-    static let kakaoPay = Link(title: "카카오페이로 후원", hint: "휴대폰으로 QR을 스캔해 보내요",
+    static let kakaoPay = Link(title: L("카카오페이로 후원"), hint: L("휴대폰으로 QR을 스캔해 보내요"),
                                url: URL(string: "https://qr.kakaopay.com/Ej8eYI4W9")!, mobileOnly: true)
-    static let buyMeACoffee = Link(title: "Buy Me a Coffee로 후원", hint: "해외 카드로 커피 한 잔 보낼 수 있어요",
+    static let buyMeACoffee = Link(title: L("Buy Me a Coffee로 후원"), hint: L("해외 카드로 커피 한 잔 보낼 수 있어요"),
                                    url: URL(string: "https://buymeacoffee.com/ai.creator.zom")!)
     static let all: [Link] = [kakaoPay, buyMeACoffee]
 }

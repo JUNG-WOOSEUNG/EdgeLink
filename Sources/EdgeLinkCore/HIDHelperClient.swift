@@ -221,7 +221,7 @@ public final class HIDHelperClient {
 
     public enum HelperLaunchError: Error, CustomStringConvertible {
         case notFound
-        public var description: String { "블루투스 도우미(edgelink-hid)를 찾지 못했어요" }
+        public var description: String { L("블루투스 도우미(edgelink-hid)를 찾지 못했어요") }
     }
 
     // MARK: SDP · 연결 받기
@@ -262,7 +262,7 @@ public final class HIDHelperClient {
         try connect(address: address)
         if keepStreak {
             unreachableStreak = timing.pauseAfterUnreachable - 1
-            HIDLog.info("아이폰이 근처에 없어 멈춰 둔 상태라 한 번만 불러 봐요")
+            HIDLog.info(L("아이폰이 근처에 없어 멈춰 둔 상태라 한 번만 불러 봐요"))
         }
     }
 
@@ -275,7 +275,7 @@ public final class HIDHelperClient {
         reconnectPaused = false
         unreachableStreak = 0
         // 실패한 뒤 직접 다시 연결하면 도우미부터 새로 띄운다 (같은 도우미로는 다시 붙지 않던 일이 있었다)
-        startConnect(address, fresh: failuresSinceConnected > 0, why: "연결이 실패한 뒤라 블루투스 도우미를 새로 띄우고 연결해요")
+        startConnect(address, fresh: failuresSinceConnected > 0, why: L("연결이 실패한 뒤라 블루투스 도우미를 새로 띄우고 연결해요"))
     }
 
     /// 연결 시작 (queue). fresh면 지금 도우미를 끝내고 새 도우미로 연결한다.
@@ -461,13 +461,13 @@ public final class HIDHelperClient {
                 guard let self else { return }
                 self.queue.async {
                     guard gen == self.generation else { return }
-                    HIDLog.warn("블루투스 도우미가 메시지를 읽지 않아 밀려요")
+                    HIDLog.warn(L("블루투스 도우미가 메시지를 읽지 않아 밀려요"))
                     self.delegate?.hidTransportStalled(self)
                 }
             })
         let l: HelperLink
         do { l = try launcher(handlers) } catch {
-            HIDLog.error("블루투스 도우미를 띄우지 못했어요: \(error)")
+            HIDLog.error(L("블루투스 도우미를 띄우지 못했어요: \(error)"))
             scheduleLaunch(after: timing.restart.nextDelay(now: Date()))
             return
         }
@@ -488,7 +488,7 @@ public final class HIDHelperClient {
         if listening { sendNow(.listen) }
         if let a = wantedAddress, connectOnLaunch || (reconnect && autoReconnect && lostWhileConnected) {
             // 직접 연결했거나, 연결된 채로 도우미를 잃었을 때만 바로 연결한다
-            HIDLog.info("새 블루투스 도우미로 다시 연결해요")
+            HIDLog.info(L("새 블루투스 도우미로 다시 연결해요"))
             sendNow(.connect(address: a))
             setState(.connecting(address: a))
         } else if reconnect, wantedAddress != nil, nextReconnectAt == nil, !reconnectPaused {
@@ -502,7 +502,7 @@ public final class HIDHelperClient {
     private func scheduleLaunch(after delay: TimeInterval) {
         guard !restartScheduled, !shuttingDown else { return }
         restartScheduled = true
-        HIDLog.info(String(format: "%.1f초 뒤 블루투스 도우미를 다시 띄워요", delay))
+        HIDLog.info(L("\(String(format: "%.1f", delay))초 뒤 블루투스 도우미를 다시 띄워요"))
         queue.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self else { return }
             self.restartScheduled = false
@@ -536,7 +536,7 @@ public final class HIDHelperClient {
 
     private func exited(status: Int32, gen: Int) {
         guard gen == generation else { return }
-        helperLost("블루투스 도우미가 끝났어요 (코드 \(status))", kill: false)
+        helperLost(L("블루투스 도우미가 끝났어요 (코드 \(status))"), kill: false)
     }
 
     private func startWatch() {
@@ -554,12 +554,12 @@ public final class HIDHelperClient {
         let silent = Double(DispatchTime.now().uptimeNanoseconds &- lastHeard.uptimeNanoseconds) / 1e9
         heardLock.unlock()
         if silent > timing.heartbeatTimeout {
-            helperLost("블루투스 도우미가 \(Int(silent))초 동안 응답하지 않아 다시 띄워요", kill: true)
+            helperLost(L("블루투스 도우미가 \(Int(silent))초 동안 응답하지 않아 다시 띄워요"), kill: true)
             return
         }
         if silent > timing.silentStall, !silentReported {
             silentReported = true
-            HIDLog.warn("블루투스 도우미 응답이 \(Int(silent))초째 없어요")
+            HIDLog.warn(L("블루투스 도우미 응답이 \(Int(silent))초째 없어요"))
             if isConnected { delegate?.hidTransportStalled(self) }
         }
     }
@@ -592,9 +592,9 @@ public final class HIDHelperClient {
     private func handle(_ ev: HelperEvent) {
         switch ev {
         case let .hello(pid, version):
-            HIDLog.info("블루투스 도우미 시작 (pid \(pid))")
+            HIDLog.info(L("블루투스 도우미 시작 (pid \(pid))"))
             if version != HelperProtocol.version {
-                HIDLog.error("블루투스 도우미 버전이 앱과 달라요 (\(version) ≠ \(HelperProtocol.version))")
+                HIDLog.error(L("블루투스 도우미 버전이 앱과 달라요 (\(version) ≠ \(HelperProtocol.version))"))
             }
         case .heartbeat:
             silentReported = false
@@ -644,14 +644,14 @@ public final class HIDHelperClient {
     private func freshRestart() {
         let now = Date()
         if let last = lastFreshRestart, now.timeIntervalSince(last) < timing.freshRestartMinInterval {
-            HIDLog.warn("\(Int(timing.freshRestartMinInterval))초 안에 이미 다시 띄웠어서 이번엔 그대로 둬요")
+            HIDLog.warn(L("\(Int(timing.freshRestartMinInterval))초 안에 이미 다시 띄웠어서 이번엔 그대로 둬요"))
             return
         }
         lastFreshRestart = now
         if wantedAddress == nil { wantedAddress = defaultAddress }
         connectOnLaunch = wantedAddress != nil
         if connectOnLaunch { cancelScheduledReconnect() }   // 새 도우미가 바로 연결하므로 예약은 버린다
-        helperLost("블루투스 도우미를 새로 띄워 블루투스 상태를 비워요", kill: true, delay: timing.freshRestartDelay)
+        helperLost(L("블루투스 도우미를 새로 띄워 블루투스 상태를 비워요"), kill: true, delay: timing.freshRestartDelay)
     }
 
     // MARK: 내부: 자동 재연결 (앱 쪽)
@@ -659,7 +659,7 @@ public final class HIDHelperClient {
     /// 아이폰이 근처에 없거나 꺼져 있어 응답하지 않은 실패인지 (기기 호출 시간 초과).
     /// 채널 단계 실패는 아이폰이 근처에 있다는 뜻이라 세지 않는다.
     static func isUnreachable(stage: String, code: IOReturn) -> Bool {
-        (code == kIOReturnTimeout || code == kIOReturnNoDevice) && !stage.contains("채널")
+        (code == kIOReturnTimeout || code == kIOReturnNoDevice) && !stage.contains("채널")  // l10n:ignore (stage는 한국어 식별자)
     }
 
     /// 끊기거나 연결에 실패한 뒤 다음 자동 재연결을 예약한다 (queue).
@@ -669,7 +669,7 @@ public final class HIDHelperClient {
         if unreachableStreak >= timing.pauseAfterUnreachable {
             cancelScheduledReconnect()
             if !reconnectPaused {
-                HIDLog.warn("아이폰이 \(unreachableStreak)번 연달아 응답하지 않아 자동 다시 연결을 멈춰요. 직접 연결하거나 아이폰이 연결해 오면 다시 시작해요")
+                HIDLog.warn(L("아이폰이 \(unreachableStreak)번 연달아 응답하지 않아 자동 다시 연결을 멈춰요. 직접 연결하거나 아이폰이 연결해 오면 다시 시작해요"))
             }
             reconnectPaused = true
             return
@@ -678,7 +678,7 @@ public final class HIDHelperClient {
         reconnectToken += 1
         let token = reconnectToken
         nextReconnectAt = Date().addingTimeInterval(delay)
-        HIDLog.info("\(Int(delay))초 뒤 다시 연결 (자동 \(reconnectPolicy.attempt)번째)")
+        HIDLog.info(L("\(Int(delay))초 뒤 다시 연결 (자동 \(reconnectPolicy.attempt)번째)"))
         queue.asyncAfter(deadline: .now() + delay) { [weak self] in
             self?.fireAutoReconnect(token: token, address: address)
         }
@@ -695,7 +695,7 @@ public final class HIDHelperClient {
         // 두 번 연달아 실패할 때마다 다음 시도는 새 도우미로 (같은 도우미로는 다시 붙지 않던 일이 있었다. 30초에 한 번까지)
         let recent = lastFreshRestart.map { Date().timeIntervalSince($0) < timing.freshRestartMinInterval } ?? false
         let fresh = failuresSinceConnected >= 2 && failuresSinceConnected % 2 == 0 && !recent
-        startConnect(address, fresh: fresh, why: "연달아 실패해서 블루투스 도우미를 새로 띄워 다시 연결해요")
+        startConnect(address, fresh: fresh, why: L("연달아 실패해서 블루투스 도우미를 새로 띄워 다시 연결해요"))
     }
 
     private func cancelScheduledReconnect() {
@@ -760,7 +760,7 @@ public final class ProcessHelperLink: HelperLink {
             Self.readLoop(fd: readHandle.fileDescriptor, handlers: handlers)
             _ = readHandle   // 읽는 동안 파일 핸들(과 fd)을 붙잡아 둔다
         }
-        t.name = "EdgeLink 도우미 읽기"
+        t.name = "EdgeLink 도우미 읽기"  // l10n:ignore (스레드 이름, 화면에 안 보임)
         t.qualityOfService = .userInteractive
         t.start()
     }
@@ -776,7 +776,7 @@ public final class ProcessHelperLink: HelperLink {
                 if let ev = HelperEvent.decode(body) { handlers.onEvent(ev) }
             }
             if decoder.broken {
-                HIDLog.error("블루투스 도우미가 보낸 메시지가 깨졌어요")
+                HIDLog.error(L("블루투스 도우미가 보낸 메시지가 깨졌어요"))
                 return
             }
         }
